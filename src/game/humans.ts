@@ -13,6 +13,22 @@ import m4 from "@/assets/models/human-4.glb.asset.json";
 import m5 from "@/assets/models/human-5.glb.asset.json";
 import m6 from "@/assets/models/human-6.glb.asset.json";
 import m7 from "@/assets/models/human-7.glb.asset.json";
+import m8 from "@/assets/models/human-8.glb.asset.json";
+import m9 from "@/assets/models/human-9.glb.asset.json";
+import m10 from "@/assets/models/human-10.glb.asset.json";
+import m11 from "@/assets/models/human-11.glb.asset.json";
+import m12 from "@/assets/models/human-12.glb.asset.json";
+import m13 from "@/assets/models/human-13.glb.asset.json";
+import m14 from "@/assets/models/human-14.glb.asset.json";
+import m15 from "@/assets/models/human-15.glb.asset.json";
+import gear0 from "@/assets/gear/gear-glasses.glb.asset.json";
+import gear1 from "@/assets/gear/gear-round_spectacles.glb.asset.json";
+import gear2 from "@/assets/gear/gear-fishermans_hat.glb.asset.json";
+import gear3 from "@/assets/gear/gear-beanie.glb.asset.json";
+import gear4 from "@/assets/gear/gear-cap.glb.asset.json";
+import gear5 from "@/assets/gear/gear-helmet.glb.asset.json";
+import gear6 from "@/assets/gear/gear-goggles.glb.asset.json";
+import gear7 from "@/assets/gear/gear-balaclava.glb.asset.json";
 
 /** One entry per operator, in the order of the operator list in VoltArena. */
 const HUMANS = [
@@ -24,7 +40,48 @@ const HUMANS = [
   { url: m5.url, height: 1.76 },
   { url: m6.url, height: 1.84 },
   { url: m7.url, height: 1.68 },
+  { url: m8.url, height: 1.8 },
+  { url: m9.url, height: 1.66 },
+  { url: m10.url, height: 1.85 },
+  { url: m11.url, height: 1.64 },
+  { url: m12.url, height: 1.83 },
+  { url: m13.url, height: 1.69 },
+  { url: m14.url, height: 1.77 },
+  { url: m15.url, height: 1.74 },
 ] as const;
+
+/** Names shown in the Wardrobe, in the same order as the gear models below (after "None"). */
+export const GEAR_NAMES = ["None", "Glasses", "Round Spectacles", "Bucket Hat", "Beanie", "Cap", "Helmet", "Goggles", "Balaclava"];
+/**
+ * How each headgear model sits on a 1.78 m person: `scale`, `drop` (model origin below the top of the head),
+ * `forward` (toward the face), which hair it covers and whether it takes the trim colour.
+ */
+const GEAR = [
+  { url: gear0.url, scale: 1.02, drop: 0.142, forward: 0.088, hide: "none", trim: false },
+  { url: gear1.url, scale: 0.88, drop: 0.118, forward: 0.09, hide: "none", trim: false },
+  { url: gear2.url, scale: 0.98, drop: 0.085, forward: 0.0, hide: "hair", trim: false },
+  { url: gear3.url, scale: 0.86, drop: 0.15, forward: 0.0, hide: "hair", trim: true },
+  { url: gear4.url, scale: 0.72, drop: 0.165, forward: 0.0, hide: "hair", trim: true },
+  { url: gear5.url, scale: 0.76, drop: 0.175, forward: 0.0, hide: "hair", trim: true },
+  { url: gear6.url, scale: 0.8, drop: 0.16, forward: 0.0, hide: "none", trim: false },
+  { url: gear7.url, scale: 0.92, drop: 0.275, forward: 0.0, hide: "all", trim: true },
+] as const;
+
+/** Fabric patterns for clothes: name and the three blotch colours laid over the base. */
+export const FABRIC_NAMES = ["Plain", "Woodland", "Desert", "Urban", "Arctic", "Tiger", "Night"];
+const FABRICS = [
+  null,
+  ["#5b6b3a", "#3f4a2a", "#7a6a48", "#23281b"],
+  ["#c9b48a", "#a88f63", "#e0d2b0", "#8a7350"],
+  ["#8a8f96", "#5c6168", "#b8bcc2", "#33363b"],
+  ["#e8ecef", "#c3cad1", "#9aa5b0", "#f8fafb"],
+  ["#8a7a3c", "#2a2a1c", "#5c5a2e", "#16160f"],
+  ["#23272e", "#15181d", "#343a44", "#0c0e11"],
+] as const;
+
+/** Bots and fighters are drawn this much larger than life. */
+export const FIGHTER_SCALE = 1.12;
+const HEAD_BACK = 0.02; // head centre sits this far in front of the head bone
 
 // Feel constants for the bone poses.
 const KNEE_BASE = 0.1;
