@@ -1,0 +1,1534 @@
+.volt-damage-layer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.volt-damage-layer span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font: 900 27px/1 var(--mono);
+  color: #ffdc87;
+  text-shadow:
+    0 2px 2px #000,
+    0 0 12px #6f321f;
+  white-space: nowrap;
+}
+.volt-loadout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 11px;
+  color: #acc6cb;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.05em;
+}
+.volt-coins,
+.volt-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffd185;
+  font: 800 12px var(--mono);
+}
+.volt-reward {
+  margin: 0 0 12px;
+}
+.volt-menu-actions {
+  display: flex;
+  gap: 7px;
+  max-width: 280px;
+}
+.volt-menu-actions .volt-menu-button {
+  width: auto;
+  flex: 1;
+  padding: 0 9px;
+  font-size: 10px;
+}
+.volt-menu-actions .volt-menu-button svg {
+  flex-shrink: 0;
+}
+.volt-audio {
+  position: absolute;
+  right: 73px;
+  top: 16px;
+}
+.volt-audio-menu {
+  right: 20px;
+}
+.volt-reward-display {
+  display: grid;
+  gap: 4px;
+}
+.volt-stat .volt-weapon-hud {
+  font-size: 11px;
+  color: #9fb1be;
+}
+.volt-armory {
+  width: min(820px, calc(100vw - 24px));
+}
+.volt-armory-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.volt-class-tabs {
+  padding: 10px 16px;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  border-bottom: 1px solid #2d414b;
+}
+.volt-class-tabs button {
+  padding: 8px 11px;
+  border: 1px solid #304754;
+  border-radius: 3px;
+  font: 800 11px var(--mono);
+  white-space: nowrap;
+}
+.volt-class-tabs button small {
+  color: #9ab0be;
+}
+.volt-class-tabs button[aria-pressed="true"] {
+  color: var(--teal);
+  border-color: var(--teal);
+  background: #143137;
+}
+.volt-armory-body {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr;
+  min-height: 350px;
+}
+.volt-weapon-list {
+  display: grid;
+  align-content: start;
+  padding: 12px;
+  border-right: 1px solid #394957;
+}
+.volt-weapon-list button {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  text-align: left;
+}
+.volt-weapon-list button[aria-pressed="true"] {
+  background: #19323b;
+  border-color: #476570;
+}
+.volt-weapon-list button small,
+.volt-weapon-list button span {
+  color: #a8becb;
+  font: 700 10px var(--mono);
+  white-space: nowrap;
+}
+.volt-weapon-list button span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.volt-weapon-list button b {
+  font-size: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.volt-weapon-detail {
+  display: grid;
+  min-width: 0;
+  grid-template-rows: 188px auto;
+}
+.volt-weapon-showcase {
+  background: radial-gradient(ellipse, #345262, #182c39 65%, #15232c);
+  min-width: 0;
+  min-height: 158px;
+  overflow: hidden;
+}
+.volt-weapon-showcase canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.volt-weapon-copy {
+  padding: 15px 18px;
+}
+.volt-weapon-copy > small,
+.volt-weapon-stats span {
+  color: #9db6c3;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.05em;
+}
+.volt-weapon-copy h3 {
+  font-weight: 900;
+  font-size: 25px;
+  margin: 2px 0 7px;
+}
+.volt-weapon-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 18px;
+  margin-bottom: 12px;
+}
+.volt-weapon-stats b {
+  display: block;
+  color: #edf6fc;
+  margin-top: 3px;
+}
+.volt-weapon-copy .volt-primary {
+  min-height: 38px;
+  width: auto;
+  font-size: 10px;
+}
+.volt-weapon-copy .volt-primary svg {
+  margin-left: 10px;
+}
+@media (max-width: 600px) {
+  .volt-armory-body {
+    grid-template-columns: 1fr;
+  }
+  .volt-weapon-detail {
+    grid-row: 1;
+    grid-template-rows: 150px auto;
+  }
+  .volt-weapon-list {
+    grid-template-columns: 1fr 1fr;
+    border: 0;
+    border-top: 1px solid #394957;
+  }
+  .volt-audio {
+    right: 61px;
+  }
+  .volt-audio-menu {
+    right: 12px;
+  }
+  .volt-armory .volt-settings-head {
+    padding: 12px;
+  }
+  .volt-loadout {
+    margin-top: 7px;
+  }
+}
+.volt {
+  --ink: #edf6fc;
+  --mute: #a4b4c2;
+  --line: #293947;
+  --teal: #56f3dc;
+  --amber: #ff9d63;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  min-height: 100vh;
+  background: #080e16;
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  padding: 0 clamp(18px, 4vw, 62px) 18px;
+}
+.volt * {
+  box-sizing: border-box;
+}
+.volt-shell {
+  max-width: 1580px;
+  margin: auto;
+}
+.volt button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+.volt-header,
+.volt-rail,
+.volt-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.volt-header {
+  height: 72px;
+  border-bottom: 1px solid var(--line);
+}
+.volt-brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -0.065em;
+}
+.volt-brand-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: var(--teal);
+  color: #091b22;
+  clip-path: polygon(0 0, 78% 0, 100% 22%, 100% 100%, 22% 100%, 0 78%);
+}
+.volt-light {
+  margin-left: 3px;
+  color: var(--teal);
+}
+.volt-build,
+.volt-local,
+.volt-rail,
+.volt-kicker,
+.volt-note,
+.volt-objective,
+.volt-footer,
+.volt-mode,
+.volt-timer,
+.volt-board,
+.volt-feed,
+.volt-fallback,
+.volt-results,
+.volt-stat small {
+  font: 700 11px/1.35 var(--mono);
+  letter-spacing: 0.09em;
+}
+.volt-build,
+.volt-local,
+.volt-rail,
+.volt-note,
+.volt-footer {
+  color: var(--mute);
+}
+.volt-build {
+  margin-left: 7px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+.volt-local {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.volt-local span {
+  color: #69808e;
+}
+.volt-local i,
+.volt-footer-status i {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+  background: var(--teal);
+  border-radius: 50%;
+  box-shadow: 0 0 11px #56f38d60;
+}
+.volt-rail {
+  height: 44px;
+}
+.volt-rail > span,
+.volt-dock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.volt-index {
+  color: var(--teal);
+  border: 1px solid #2b665e;
+  padding: 2px 5px;
+}
+.volt-dock svg {
+  color: var(--teal);
+}
+.volt-arena {
+  position: relative;
+  height: clamp(510px, calc(100svh - 185px), 900px);
+  isolation: isolate;
+  border: 1px solid #344957;
+  background: radial-gradient(ellipse at 78% 30%, #283f49, #101a25 68%);
+  overflow: hidden;
+}
+.volt-canvas,
+.volt-canvas canvas,
+.volt-shade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.volt-canvas canvas:focus {
+  outline: none;
+}
+.volt-shade {
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #080f17fb, #080f17ee 21%, #080f17af 36%, #080f1735 58%, #080f1700 86%),
+    linear-gradient(0deg, #080f17b0, transparent 42%);
+}
+.volt-corner {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  pointer-events: none;
+  z-index: 5;
+  border-color: #6ea59f;
+  border-style: solid;
+}
+.volt-corner.tl {
+  left: 0;
+  top: 0;
+  border-width: 2px 0 0 2px;
+}
+.volt-corner.tr {
+  right: 0;
+  top: 0;
+  border-width: 2px 2px 0 0;
+}
+.volt-corner.bl {
+  left: 0;
+  bottom: 0;
+  border-width: 0 0 2px 2px;
+}
+.volt-corner.br {
+  right: 0;
+  bottom: 0;
+  border-width: 0 2px 2px 0;
+}
+.volt-briefing {
+  position: absolute;
+  left: clamp(25px, 5.4vw, 82px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(365px, calc(100% - 50px));
+  z-index: 2;
+}
+.volt-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--teal);
+  margin-bottom: 22px;
+}
+.volt-kicker span {
+  display: inline-block;
+  background: var(--teal);
+  width: 17px;
+  height: 2px;
+}
+.volt h1,
+.volt h2 {
+  font-family:
+    Arial Black,
+    Arial,
+    sans-serif;
+  font-size: clamp(65px, 8.4vw, 130px);
+  line-height: 0.79;
+  letter-spacing: -0.091em;
+  font-weight: 950;
+  margin: 0 0 25px;
+}
+.volt h1 em {
+  font-style: normal;
+  color: var(--ink);
+}
+.volt h1 span,
+.volt h2 span {
+  color: var(--teal);
+}
+.volt h2 {
+  font-size: clamp(43px, 6vw, 86px);
+  line-height: 0.93;
+  letter-spacing: -0.075em;
+}
+.volt-mode {
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.volt-mode svg {
+  color: var(--teal);
+}
+.volt-mode b {
+  color: #6c898f;
+}
+.volt-briefing p {
+  color: #b8c5cf;
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 295px;
+  margin: 14px 0 23px;
+}
+.volt-primary {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 232px;
+  max-width: 100%;
+  min-height: 50px;
+  background: var(--teal);
+  color: #082122;
+  font: 900 12px var(--mono);
+  letter-spacing: 0.08em;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+  transition:
+    background 0.14s,
+    transform 0.14s;
+}
+.volt-primary svg:last-child {
+  margin-left: auto;
+}
+.volt-primary:hover {
+  background: #95fff0;
+}
+.volt-primary:active {
+  transform: translateY(1px);
+}
+.volt-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.volt-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 15px;
+  font-size: 9px;
+}
+.volt-objective {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  min-width: 182px;
+  background: #0b1520ed;
+  padding: 13px 15px;
+  border: 1px solid #354b56;
+  color: #bccbd4;
+}
+.volt-objective > span {
+  display: flex;
+  justify-content: space-between;
+  color: var(--teal);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+}
+.volt-objective > span b {
+  color: #8397a0;
+}
+.volt-objective > div {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin-top: 8px;
+}
+.volt-objective svg {
+  color: var(--amber);
+}
+.volt-footer {
+  gap: 20px;
+  min-height: 60px;
+  border-bottom: 1px solid #1f2e39;
+  font-size: 10px;
+}
+.volt-footer-title {
+  white-space: nowrap;
+  color: #c6d3dd;
+}
+.volt-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 16px;
+  justify-content: center;
+}
+.volt-keys > span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  white-space: nowrap;
+}
+.volt-keys kbd {
+  font: 700 10px var(--mono);
+  padding: 4px 6px;
+  background: #111e29;
+  border: 1px solid #354552;
+  border-radius: 3px;
+  color: var(--ink);
+}
+.volt-footer-status {
+  white-space: nowrap;
+}
+.volt-footer-status i {
+  width: 5px;
+  height: 5px;
+  margin-right: 5px;
+}
+.volt-hud-top,
+.volt-hud-bottom {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.volt-hud-top {
+  top: 16px;
+  align-items: start;
+}
+.volt-hud-bottom {
+  bottom: 17px;
+  align-items: end;
+}
+.volt-timer,
+.volt-board,
+.volt-stat,
+.volt-feed > div,
+.volt-pause,
+.volt-fallback,
+.volt-respawning {
+  background: #0a1520e8;
+  border: 1px solid #466068;
+  border-radius: 4px;
+}
+.volt-timer {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 12px;
+}
+.volt-timer strong {
+  font-size: 24px;
+  line-height: 1;
+}
+.volt-timer small,
+.volt-stat small {
+  color: var(--teal);
+  font-size: 9px;
+}
+.volt-pause {
+  pointer-events: auto;
+  color: var(--ink);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.volt-pause:hover {
+  color: var(--teal);
+}
+.volt-board {
+  position: absolute;
+  right: 20px;
+  top: 69px;
+  min-width: 153px;
+  padding: 8px;
+  color: var(--ink);
+  pointer-events: none;
+}
+.volt-board-heading,
+.volt-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px;
+}
+.volt-board-heading {
+  justify-content: space-between;
+  font-size: 9px;
+  border-bottom: 1px solid #40555f;
+  color: #b9c8ce;
+}
+.volt-row i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.volt-row strong {
+  margin-left: auto;
+}
+.volt-row.self {
+  background: #23504c;
+  color: #bafff3;
+}
+.volt-feed {
+  position: absolute;
+  left: 20px;
+  top: 103px;
+  display: grid;
+  gap: 4px;
+  pointer-events: none;
+}
+.volt-feed > div {
+  padding: 5px 8px;
+  color: #d4e6ee;
+}
+.volt-stat {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  min-width: 122px;
+}
+.volt-stat svg {
+  color: var(--teal);
+}
+.volt-stat strong,
+.volt-stat small {
+  display: block;
+}
+.volt-stat strong {
+  font: 800 23px/1.1 var(--mono);
+  margin: 3px 0;
+}
+.volt-stat sub {
+  font-size: 11px;
+  color: var(--mute);
+  vertical-align: baseline;
+}
+.volt-health-bar {
+  display: block;
+  width: 72px;
+  height: 3px;
+  background: #223b40;
+}
+.volt-health-bar i {
+  display: block;
+  height: 100%;
+  background: var(--teal);
+}
+.volt-crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  color: #fff;
+  filter: drop-shadow(0 1px 2px #00191f);
+}
+.volt-crosshair i,
+.volt-crosshair b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: currentColor;
+}
+.volt-crosshair i {
+  width: 17px;
+  height: 2px;
+}
+.volt-crosshair b {
+  height: 17px;
+  width: 2px;
+}
+.volt-crosshair.hit {
+  color: var(--amber);
+  transform: translate(-50%, -50%) rotate(45deg) scale(1.3);
+}
+.volt-hurt {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  box-shadow: inset 0 0 85px 10px #ff5846b0;
+  pointer-events: none;
+}
+.volt-respawning {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 15px 25px;
+  text-align: center;
+  display: grid;
+  gap: 5px;
+  font: 700 12px var(--mono);
+  color: var(--amber);
+  pointer-events: none;
+}
+.volt-respawning strong {
+  font-size: 24px;
+}
+.volt-fallback {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translate(-50%);
+  padding: 5px 8px;
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0;
+  color: #c8d9e2;
+}
+.volt-fallback button {
+  color: var(--teal);
+  cursor: pointer;
+  padding: 2px 6px;
+}
+.volt-secondary {
+  margin-top: 14px;
+  color: var(--mute);
+  font-size: 13px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.volt-secondary:hover {
+  color: #fff;
+}
+.volt-results {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 15px;
+  max-width: 275px;
+}
+.volt-results > div {
+  display: grid;
+  grid-template-columns: 1.4fr 0.75fr 0.85fr;
+  border-bottom: 1px solid #40555f;
+  padding: 4px 0;
+}
+.volt-results b {
+  color: var(--teal);
+}
+.volt-error {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 15px;
+  z-index: 3;
+  background: #271a1b;
+  border: 1px solid #c07a63;
+  padding: 12px;
+  color: #ffdfd2;
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .volt-footer {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 12px 0;
+    gap: 10px;
+  }
+  .volt-keys {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .volt-briefing {
+    left: 36px;
+  }
+}
+@media (max-width: 620px) {
+  .volt {
+    padding: 0 12px 12px;
+  }
+  .volt-header {
+    height: 56px;
+  }
+  .volt-build,
+  .volt-local span,
+  .volt-objective {
+    display: none;
+  }
+  .volt-local {
+    font-size: 8px;
+    gap: 5px;
+  }
+  .volt-rail {
+    font-size: 9px;
+  }
+  .volt-arena {
+    height: clamp(485px, calc(100svh - 170px), 800px);
+  }
+  .volt-briefing {
+    left: 23px;
+    width: calc(100% - 46px);
+  }
+  .volt h1 {
+    font-size: clamp(61px, 17vw, 93px);
+  }
+  .volt-shade {
+    background: linear-gradient(90deg, #080f17f0, #080f179b 62%, #080f1736);
+  }
+  .volt-hud-top,
+  .volt-hud-bottom {
+    left: 10px;
+    right: 10px;
+  }
+  .volt-board {
+    right: 10px;
+    min-width: 110px;
+  }
+  .volt-feed {
+    left: 10px;
+  }
+  .volt-stat {
+    min-width: 74px;
+    padding: 8px;
+    gap: 5px;
+  }
+  .volt-stat svg {
+    width: 13px;
+  }
+  .volt-health-bar {
+    width: 47px;
+  }
+  .volt-fallback {
+    bottom: 95px;
+  }
+}
+.volt-menu-button,
+.volt-utility {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font: 800 11px var(--mono);
+}
+.volt-menu-button {
+  width: 232px;
+  max-width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  margin-top: 8px;
+  border: 1px solid #46646c;
+  border-radius: 3px;
+  background: #0e202ade;
+  color: #d7ebef;
+  letter-spacing: 0.1em;
+}
+.volt-menu-button:hover,
+.volt-utility:hover {
+  color: var(--teal);
+  border-color: #56f3dc;
+}
+.volt-menu-button svg:last-child {
+  margin-left: auto;
+}
+.volt-kicker {
+  margin-bottom: 16px;
+}
+.volt-briefing .volt-note {
+  margin-top: 12px;
+}
+.volt-current-sector {
+  position: absolute;
+  top: 17px;
+  left: 50%;
+  transform: translate(-50%);
+  color: #def6fa;
+  padding: 7px 12px;
+  border: 1px solid #4b656b;
+  background: #0a1520e8;
+  white-space: nowrap;
+  font: 800 10px var(--mono);
+  letter-spacing: 0.09em;
+  pointer-events: none;
+}
+.volt-stance {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  transform: translate(-50%);
+  color: var(--teal);
+  text-shadow: 0 2px 5px #000;
+  font: 900 11px var(--mono);
+  letter-spacing: 0.16em;
+  pointer-events: none;
+}
+.volt-fallback + .volt-stance {
+  bottom: 72px;
+}
+.volt-objective .volt-map-size {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: #a9bbc6;
+}
+.volt-crosshair.focused {
+  transform: translate(-50%, -50%) scale(0.67);
+}
+.volt-settings {
+  color: #edf6fc;
+  background: #0b141d;
+  border: 1px solid #486466;
+  border-radius: 8px;
+  padding: 0;
+  width: min(730px, calc(100vw - 28px));
+  max-height: calc(100svh - 32px);
+  box-shadow: 0 25px 90px #000b;
+  margin: auto;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --teal: #56f3dc;
+  --mute: #a4b4c2;
+  --line: #293947;
+}
+.volt-settings::backdrop {
+  background: #040911bf;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+.volt-settings-head,
+.volt-settings-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  background: #101e29;
+}
+.volt-settings-head {
+  border-bottom: 1px solid var(--line);
+}
+.volt-settings-head span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 9px var(--mono);
+  letter-spacing: 0.11em;
+  color: var(--teal);
+}
+.volt-settings-head h2 {
+  font: 900 clamp(30px, 4.5vw, 46px)/1 system-ui;
+  margin: 8px 0 0;
+  letter-spacing: -0.055em;
+}
+.volt-settings-head h2 span {
+  display: inline;
+  font: inherit;
+}
+.volt-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #37515e;
+  border-radius: 4px;
+  color: #eaf4fa;
+  background: #111c27;
+  cursor: pointer;
+}
+.volt-icon:hover {
+  color: var(--teal);
+}
+.volt-settings-body {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+}
+.volt-settings-panel {
+  padding: 17px 22px;
+  min-width: 0;
+}
+.volt-settings-panel + .volt-settings-panel {
+  border-left: 1px solid var(--line);
+}
+.volt-settings-panel h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 800 11px var(--mono);
+  letter-spacing: 0.1em;
+  color: var(--teal);
+  margin: 0 0 14px;
+}
+.volt-settings-panel h3 small {
+  font: 700 8px var(--mono);
+  color: var(--mute);
+}
+.volt-slider {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.volt-slider span,
+.volt-config-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.volt-slider b {
+  font: 800 11px var(--mono);
+  color: var(--teal);
+}
+.volt-slider input,
+.volt-config-line input {
+  accent-color: var(--teal);
+}
+.volt-config-line {
+  margin: 12px 0;
+}
+.volt-config-line select,
+.volt-bindings button {
+  border: 1px solid #3d5360;
+  background: #152330;
+  color: #edf6fc;
+  border-radius: 4px;
+  padding: 4px 7px;
+  font: 700 11px var(--mono);
+}
+.volt-bindings {
+  display: grid;
+  gap: 4px;
+}
+.volt-bindings > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  border-bottom: 1px solid #23343e;
+  padding-bottom: 3px;
+}
+.volt-bindings button {
+  min-width: 80px;
+  min-height: 26px;
+  cursor: pointer;
+}
+.volt-bindings button:hover,
+.volt-bindings button.listening {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.volt-bind-help {
+  color: var(--mute);
+  font-size: 11px;
+  margin: 10px 0 0;
+  min-height: 24px;
+}
+.volt-settings-footer {
+  border-top: 1px solid var(--line);
+  gap: 10px;
+}
+.volt-settings-footer .volt-primary {
+  width: auto;
+  min-height: 38px;
+  padding: 0 23px;
+}
+.volt-utility {
+  min-height: 38px;
+  color: #dce8ed;
+}
+.volt-settings :is(button, input, select):focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+.volt input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 520px) {
+  .volt-settings-body {
+    grid-template-columns: 1fr;
+  }
+  .volt-settings-panel + .volt-settings-panel {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .volt-settings-panel,
+  .volt-settings-head,
+  .volt-settings-footer {
+    padding: 13px 15px;
+  }
+  .volt-current-sector {
+    font-size: 8px;
+    top: 12px;
+  }
+  .volt-kicker {
+    margin-bottom: 12px;
+  }
+  .volt-briefing p {
+    margin-bottom: 16px;
+  }
+  .volt-stance {
+    bottom: 75px;
+  }
+  .volt-fallback + .volt-stance {
+    bottom: 148px;
+  }
+}
+.volt-vote {
+  width: min(650px, calc(100vw - 24px));
+}
+.volt-vote-content {
+  padding: 14px 21px;
+}
+.volt-vote-content p {
+  color: #b7cad4;
+  font-size: 13px;
+  margin: 0 0 10px;
+}
+.volt-vote-options {
+  display: grid;
+  gap: 6px;
+}
+.volt-vote-options button {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  position: relative;
+  border: 1px solid #3b5261;
+  background: #14232e;
+  padding: 9px 10px;
+  border-radius: 4px;
+}
+.volt-vote-options button[aria-pressed="true"],
+.volt-vote-options button[data-winner="true"] {
+  border-color: #56f3dc;
+  background: #18343a;
+  color: #bafaf0;
+}
+.volt-vote-options button[data-winner="true"] {
+  box-shadow: inset 3px 0 #56f3dc;
+}
+.volt-vote-options button b,
+.volt-vote-options button span small {
+  display: block;
+}
+.volt-vote-options button span small {
+  font-size: 10px;
+  color: #afc2cd;
+  margin-top: 2px;
+}
+.volt-vote-options button strong,
+.volt-vote-rule {
+  font: 800 10px var(--mono);
+  color: #9ac7d0;
+  white-space: nowrap;
+}
+.volt-vote-number {
+  display: none;
+}
+.volt-impact {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+.volt-impact svg {
+  position: absolute;
+  left: -13px;
+  top: -86px;
+  color: #ff765d;
+  filter: drop-shadow(0 0 5px #280604);
+  stroke-width: 3.2;
+}
+.volt-live-leader {
+  font-size: 9px;
+}
+.volt-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 360px;
+  margin: 0 0 12px;
+}
+.volt-podium div {
+  display: grid;
+  gap: 4px;
+  padding: 7px;
+  background: #112430;
+  border: 1px solid #40616b;
+  border-radius: 3px;
+}
+.volt-podium div:first-child {
+  border-color: #d7aa64;
+}
+.volt-podium small {
+  font: 700 9px var(--mono);
+  color: #99b8c1;
+}
+.volt-podium b {
+  font: 900 12px var(--mono);
+}
+.volt-podium span {
+  font: 700 9px var(--mono);
+  color: #cbdce2;
+}
+.volt-state .volt-rankings > div {
+  grid-template-columns: 1.4fr 0.7fr 0.55fr 0.55fr;
+}
+.volt-touch {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 7;
+  touch-action: none;
+}
+.volt-touch-look {
+  pointer-events: auto;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 42%;
+  touch-action: none;
+}
+.volt-touch-stick {
+  position: absolute;
+  left: 19px;
+  bottom: 31px;
+  width: 104px;
+  height: 104px;
+  border: 1px solid #a0e0e98c;
+  border-radius: 50%;
+  background: #0e1f2a83;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  touch-action: none;
+}
+.volt-touch-stick i {
+  height: 35px;
+  width: 35px;
+  border: 1px solid #89dfda;
+  border-radius: 50%;
+  background: #488789a3;
+  pointer-events: none;
+}
+.volt-touch-actions {
+  position: absolute;
+  right: 14px;
+  bottom: 29px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.volt-touch-actions button {
+  min-width: 44px;
+  min-height: 42px;
+  padding: 0 4px;
+  pointer-events: auto;
+  touch-action: none;
+  background: #10252edb;
+  color: #e4f9ff;
+  border: 1px solid #6b9f9d;
+  border-radius: 6px;
+  font: 800 9px var(--mono);
+  text-transform: uppercase;
+}
+.volt-touch-actions button[data-action="fire"] {
+  background: #24534f;
+  border-color: #7df8da;
+}
+.volt-touch-actions button:active {
+  background: #438581;
+}
+.volt-touch-game .volt-arena {
+  touch-action: none;
+}
+.volt-touch-game .volt-hud-top,
+.volt-touch-game .volt-audio {
+  z-index: 8;
+}
+.volt-touch-game .volt-hud-bottom {
+  bottom: auto;
+  top: 65px;
+  left: 10px;
+  right: auto;
+  gap: 4px;
+}
+.volt-touch-game .volt-stat {
+  min-width: 0;
+  padding: 4px 6px;
+}
+.volt-touch-game .volt-stat strong {
+  font-size: 15px;
+}
+.volt-touch-game .volt-stat svg {
+  display: none;
+}
+.volt-touch-game .volt-health-bar {
+  width: 34px;
+}
+.volt-touch-game .volt-feed {
+  top: 128px;
+}
+.volt-touch-game .volt-stance {
+  bottom: 143px;
+}
+.volt-touch-game .volt-board {
+  z-index: 1;
+}
+.volt-touch-game .volt-weapon-hud,
+.volt-touch-game .volt-keys {
+  display: none;
+}
+.volt-touch-game .volt-timer {
+  padding: 5px 8px;
+}
+.volt-touch-game .volt-timer strong {
+  font-size: 18px;
+}
+@media (max-width: 600px) {
+  .volt-vote-content {
+    padding: 11px;
+  }
+  .volt-vote-options button {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .volt-vote-options button strong {
+    font-size: 8px;
+  }
+  .volt-state h2 {
+    font-size: 38px;
+  }
+  .volt-state .volt-kicker {
+    margin-bottom: 10px;
+  }
+  .volt-state .volt-briefing p {
+    margin: 7px 0 10px;
+  }
+}
+.volt-state:has(.volt-podium) {
+  max-height: calc(100% - 26px);
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 4px 8px 4px 1px;
+}
+.volt-state:has(.volt-podium) h2 {
+  margin-bottom: 9px;
+}
+.volt-state:has(.volt-podium) p {
+  margin: 8px 0 11px;
+}
+.volt-state:has(.volt-podium) .volt-rankings {
+  gap: 2px;
+}
+.volt-state:has(.volt-podium) .volt-rankings > div {
+  padding: 2px 0;
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 550px) {
+  .volt-touch-game .volt-arena.is-playing {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100dvh;
+    z-index: 10;
+  }
+}
+.volt-menu-actions:has(.volt-wardrobe-button) {
+  max-width: 355px;
+  gap: 5px;
+}
+.volt-menu-actions .volt-wardrobe-button {
+  flex: 1.16;
+}
+.volt-menu-actions:has(.volt-wardrobe-button) .volt-menu-button {
+  gap: 5px;
+  padding: 0 7px;
+}
+.volt-wardrobe {
+  width: min(880px, calc(100vw - 24px));
+}
+.volt-wardrobe-body {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+}
+.volt-wardrobe-preview {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 365px;
+  background: radial-gradient(ellipse at 47% 40%, #3b5359, #1c3039 55%, #14212d);
+  border-right: 1px solid var(--line);
+}
+.volt-operator-model {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 35px;
+  left: 0;
+}
+.volt-operator-model canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.volt-wardrobe-preview > b {
+  grid-row: 2;
+  padding: 10px 15px;
+  font: 800 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #c9efe8;
+}
+.volt-wardrobe-preview p {
+  padding: 14px;
+  color: #c6d9df;
+}
+.volt-wardrobe-options {
+  padding: 14px 17px;
+  display: grid;
+  gap: 9px;
+}
+.volt-wardrobe-options fieldset {
+  min-width: 0;
+  border: 1px solid #324a58;
+  border-radius: 4px;
+  padding: 6px 8px 8px;
+}
+.volt-wardrobe-options legend {
+  padding: 0 4px;
+  color: var(--teal);
+  font: 800 10px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.volt-wardrobe-options fieldset div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.volt-wardrobe-options button {
+  min-height: 29px;
+  padding: 3px 7px;
+  background: #122531;
+  border: 1px solid #425866;
+  border-radius: 4px;
+  color: #d4e4eb;
+  font-size: 11px;
+}
+.volt-wardrobe-options button[aria-pressed="true"] {
+  border-color: var(--teal);
+  background: #18403e;
+  color: #d5fff3;
+}
+@media (max-width: 620px) {
+  .volt-wardrobe-body {
+    grid-template-columns: 1fr;
+  }
+  .volt-wardrobe-preview {
+    min-height: 225px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .volt-menu-actions:has(.volt-wardrobe-button) .volt-menu-button svg:last-child {
+    display: none;
+  }
+  .volt-wardrobe-options {
+    padding: 10px 12px;
+  }
+}

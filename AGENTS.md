@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Game
+
+- The game is built on three.js with the `3d-game` skill. Before any change to the game, its rendering or its performance, small fixes included, read that skill when it is in your skill list. Why: flicker, freezes and lag in a three.js scene have causes that the obvious fix misses.
+- The whole game lives in `src/game/VoltArena.ts` (type checking off) with styles in `src/game/volt.css`, and loads client-only from `src/routes/index.tsx`. Why: it was recovered from a minified published build, so names are short and untyped; edit it in place rather than rewriting it.
+- Player progress and settings stay in browser storage. Why: the original game had no backend.
