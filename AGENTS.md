@@ -34,3 +34,4 @@ use the editor.
 - The game is built on three.js with the `3d-game` skill. Before any change to the game, its rendering or its performance, small fixes included, read that skill when it is in your skill list. Why: flicker, freezes and lag in a three.js scene have causes that the obvious fix misses.
 - The whole game lives in `src/game/VoltArena.ts` (type checking off) with styles in `src/game/volt.css`, and loads client-only from `src/routes/index.tsx`. Why: it was recovered from a minified published build, so names are short and untyped; edit it in place rather than rewriting it.
 - Player progress and settings stay in browser storage. Why: the original game had no backend.
+- Fighter bodies are rigged human GLBs (CC0, listed in `src/assets/models/CREDITS.md`) loaded and posed on their bones in `src/game/humans.ts`; they carry no animation clips. Why: the clips in the source kit have no clear licence, so movement is procedural.

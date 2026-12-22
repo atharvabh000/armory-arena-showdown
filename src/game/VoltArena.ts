@@ -63,6 +63,7 @@ import {
   Shield as Gm,
 } from "lucide-react";
 import "./volt.css";
+import { attachHuman } from "./humans";
 
 const mt = (n, e, t) => {
   const k = typeof e != "symbol" ? e + "" : e;
@@ -920,49 +921,12 @@ function up(n, e) {
     o = new tn();
   a.add(o);
   const { oval: l, tube: c, box: u, disposeUnused: h } = cp(),
-    d = op[t],
-    f = Yt(xr[i][1], 0.02, 0.89),
     m = Yt(2699577, 0.24, 0.67),
     x = Yt(new ot(xr[i][1]).multiplyScalar(0.53).getHex()),
-    g = Yt(d, 0.01, 0.61),
-    p = Yt([2695456, 3876897, 2105122, 7361595][t % 4]),
-    y = Yt(14604494),
     S = Yt(Ss[r][1]),
     b = Yt(3427160, 0.55, 0.22),
-    R = rd(t, !0),
-    w = rd(t, !1);
-  ((f.bumpMap = R), (f.bumpScale = 0.036), (m.bumpMap = R), (m.bumpScale = 0.012), (g.bumpMap = w), (g.bumpScale = 0.009));
-  const v = [0.292, 0.27, 0.315, 0.282, 0.307, 0.321, 0.285, 0.263][t];
-  (l(o, f, 0, 1.1, 0, v, 0.37, 0.174), l(o, m, 0, 1.22, -0.052, v * 0.96, 0.255, 0.177), l(o, f, 0, 0.86, 0, v * 0.83, 0.17, 0.16));
-  for (const U of [-1, 1]) {
-    (u(o, x, U * 0.133, 1.295, -0.171, 0.061, 0.265, 0.042), u(o, S, U * 0.132, 1.372, -0.194, 0.054, 0.035, 0.03));
-    for (let j = 0; j < 4; j++) u(o, x, U * 0.145, 1.185 - j * 0.036, -0.218, 0.126, 0.01, 0.022);
-    (l(o, f, U * 0.127, 1.005, -0.181, 0.078, 0.079, 0.049), u(o, m, U * 0.145, 0.908, -0.164, 0.116, 0.071, 0.067));
-  }
-  (l(o, x, 0, 0.922, 0.01, v * 0.89, 0.043, 0.179),
-    u(o, S, 0, 0.925, -0.174, 0.082, 0.041, 0.039),
-    c(o, g, [0, 1.42, 0], [0, 1.59, 0], 0.074));
-  const M = new tn();
-  (M.position.set(0, 1.67, -0.012), o.add(M));
-  const O = 0.103 + (t % 4) * 0.005;
-  (l(M, g, 0, 0.024, 0.012, O, 0.159, 0.109),
-    l(M, g, 0, -0.063, -0.044, O * 0.84, 0.074, 0.075),
-    l(M, g, 0, -0.109, -0.049, 0.064, 0.035, 0.06),
-    l(M, p, 0, 0.113, 0.026, O * 1.03, 0.074, 0.107),
-    t % 3 === 1 && l(M, p, 0, 0.026, 0.075, O * 0.96, 0.123, 0.055));
-  for (let U = 0; U < 9; U++) l(M, p, (U - 4) * 0.021, 0.12 + (U % 3) * 0.009, -0.029 + (U % 2) * 0.025, 0.035, 0.038, 0.05);
-  const P = Yt(new ot(d).multiplyScalar(0.55).getHex());
-  (l(M, g, 0, -0.012, -0.103, 0.018, 0.054, 0.025),
-    l(M, g, 0, -0.043, -0.124, 0.027, 0.022, 0.025),
-    l(M, P, 0, -0.083, -0.112, 0.034, 0.009, 0.008));
-  for (const U of [-1, 1])
-    (l(M, g, U * O, 0.002, 0.019, 0.023, 0.038, 0.024),
-      l(M, P, U * (O + 0.011), 0.002, 0.004, 0.009, 0.021, 0.009),
-      l(M, g, U * 0.057, -0.029, -0.061, 0.05, 0.035, 0.043),
-      l(M, y, U * 0.043, 0.018, -0.091, 0.025, 0.01, 0.017),
-      l(M, p, U * 0.043, 0.018, -0.105, 0.008, 0.009, 0.005),
-      l(M, p, U * 0.043, 0.039, -0.092, 0.025, 0.005, 0.01));
-  if ((t % 3 === 0 && l(M, p, 0, -0.098, -0.062, 0.068, 0.042, 0.049), s === 1 || s === 2))
+    M = new tn();
+  if (s === 1 || s === 2)
     if ((l(M, m, 0, 0.105, 0.017, 0.134, 0.099, 0.138), s === 1)) l(M, S, 0, 0.077, -0.097, 0.123, 0.016, 0.102);
     else {
       u(M, S, 0, 0.091, -0.103, 0.095, 0.047, 0.041);
@@ -981,67 +945,49 @@ function up(n, e) {
     for (const U of [-1, 1]) l(M, m, U * 0.108, 0.015, 0.02, 0.036, 0.052, 0.046);
     c(M, S, [0.12, 0, 0.015], [0.087, -0.064, -0.11], 0.008);
   }
-  const N = [],
-    z = [];
-  for (const U of [-1, 1]) {
-    const j = new tn();
-    (j.position.set(U * 0.128, 0.89, 0),
-      a.add(j),
-      N.push(j),
-      l(j, f, 0, -0.207, 0.001, 0.112, 0.257, 0.108),
-      l(j, f, U * 0.06, -0.25, 0.012, 0.079, 0.12, 0.084),
-      l(j, m, 0, -0.438, -0.055, 0.098, 0.105, 0.075));
-    for (let fe = 0; fe < 3; fe++) u(j, x, 0, -0.415 - fe * 0.019, -0.115, 0.118, 0.009, 0.017);
-    (l(j, f, 0, -0.608, 0.008, 0.081, 0.19, 0.082),
-      l(j, m, 0, -0.773, 0.006, 0.071, 0.087, 0.075),
-      l(j, m, 0, -0.815, -0.054, 0.082, 0.06, 0.136),
-      u(j, x, 0, -0.846, -0.051, 0.153, 0.033, 0.226));
-    for (let fe = 0; fe < 4; fe++) u(j, S, 0, -0.784, -0.021 - fe * 0.016, 0.053, 0.008, 0.007);
-    const G = new tn();
-    (G.position.set(U * v * 0.91, 1.34, -0.005), o.add(G), z.push(G));
-    const ae = e ? (U < 0 ? 0.115 : -0.126) : U * 0.027,
-      X = e ? -0.204 : -0.394,
-      Y = e ? (U < 0 ? -0.45 : -0.044) : -0.155,
-      he = [U * 0.07, -0.221, e ? -0.126 : 0];
-    (c(G, f, [0, 0, 0], he, 0.077),
-      l(G, f, U * 0.027, -0.068, -0.018, 0.088, 0.111, 0.089),
-      l(G, S, U * 0.079, -0.064, -0.026, 0.033, 0.044, 0.049),
-      c(G, f, he, [ae, X, Y], 0.057),
-      l(G, m, ae, X, Y, 0.057, 0.037, 0.06));
-    for (let fe = 0; fe < 4; fe++) l(G, g, ae - 0.028 + fe * 0.017, X - 0.018, Y - 0.046, 0.01, 0.016, 0.029);
-    l(G, g, ae, X - 0.01, Y + 0.028, 0.046, 0.024, 0.034);
-  }
-  const I = e ? nu(e) : null;
-  I && (I.scale.setScalar(0.82), I.position.set(0.13, 1.26, -0.11), o.add(I));
-  const k = [b, P];
-  for (const U of k) {
+  const N = [new tn(), new tn()],
+    z = [new tn(), new tn()],
+    I = e ? nu(e) : null;
+  I && (I.scale.setScalar(0.82), I.position.set(0.1, 1.26, -0.11), o.add(I));
+  h(M);
+  for (const U of [m, x, S, b]) {
     let j = !1;
-    (a.traverse((G) => {
+    (M.traverse((G) => {
       G instanceof Tt && G.material === U && (j = !0);
     }),
       j || U.dispose());
   }
-  return (
-    h(a),
+  (M.traverse((U) => {
+    U instanceof Tt && (U.castShadow = !0);
+  }),
     a.traverse((U) => {
       U instanceof Tt && ((U.castShadow = !0), (U.receiveShadow = !0));
-    }),
-    { root: a, torso: o, legs: N, arms: z, held: I, phase: 0 }
-  );
+    }));
+  const rig = { root: a, torso: o, legs: N, arms: z, held: I, phase: 0 };
+  attachHuman(rig, {
+    model: t,
+    suit: xr[i][1],
+    trim: Ss[r][1],
+    gear: M,
+    hideHair: s === 1 || s === 2,
+    hold: e ? (e.category === "Melee" ? "melee" : "gun") : "none",
+  });
+  return rig;
 }
 function fr(n) {
+  n.userData.dead = !0;
   const e = new Set(),
     t = new Set();
   (n.traverse((r) => {
     if (r instanceof Tt) {
-      e.add(r.geometry);
+      (r.userData.shared || e.add(r.geometry), r.skeleton && r.skeleton.dispose());
       for (const s of Array.isArray(r.material) ? r.material : [r.material]) t.add(s);
     }
   }),
     e.forEach((r) => r.dispose()));
   const i = new Set();
   (t.forEach((r) => {
-    if (r instanceof so) for (const s of [r.map, r.bumpMap, r.normalMap]) s && i.add(s);
+    if (r instanceof so && !r.userData.shared) for (const s of [r.map, r.bumpMap, r.normalMap]) s && i.add(s);
     r.dispose();
   }),
     i.forEach((r) => r.dispose()));
@@ -1267,7 +1213,8 @@ function Wb(n) {
               (ie[1].rotation.x = Z ? 0.78 : -L),
               (ie[0].position.y = ie[1].position.y = Z ? 0.57 : 0.89),
               (te[0].rotation.x = te[1].rotation.x = -He.recoil * 0.085),
-              De && (De.position.z = -0.11 + He.recoil * 0.085));
+              De && (De.position.z = -0.11 + He.recoil * 0.085),
+              Je.sync && Je.sync(Z));
           }),
           N.forEach(({ line: ee, particle: V }, ie) => {
             const te = $.beams[ie];
