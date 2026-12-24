@@ -63,7 +63,8 @@ import {
   Shield as Gm,
 } from "lucide-react";
 import "./volt.css";
-import { attachHuman } from "./humans";
+import { attachHuman, GEAR_NAMES, FABRIC_NAMES, FIGHTER_SCALE } from "./humans";
+import { createGun } from "./guns";
 
 const mt = (n, e, t) => {
   const k = typeof e != "symbol" ? e + "" : e;
@@ -215,7 +216,6 @@ const bi = {
     left: "Strafe left",
     right: "Strafe right",
     jump: "Jump",
-    sprint: "Sprint",
     slide: "Slide / Crouch",
     focus: "Focus aim",
     fire: "Fire",
@@ -234,7 +234,6 @@ const bi = {
       left: "KeyA",
       right: "KeyD",
       jump: "Space",
-      sprint: "ShiftLeft",
       slide: "KeyC",
       focus: "Mouse2",
       fire: "Mouse0",
@@ -346,20 +345,20 @@ const rp = ["SMG", "AR", "Shotgun", "Sniper", "Melee"],
   gs = zi.find((n) => n.price === 0),
   Va = (n) => zi.find((e) => e.id === n) ?? gs,
   Ub = [160, 115, 85, 60, 40, 25],
-  Qf = { coins: 0, owned: [gs.id], equipped: gs.id },
+  Qf = { coins: 0, owned: zi.filter((n) => n.price === 0).map((n) => n.id), equipped: gs.id },
   sp = "volt-arena-arsenal-v1";
 function Bb() {
   try {
     const n = JSON.parse(localStorage.getItem(sp) ?? "null");
-    if (!n || !Array.isArray(n.owned)) return Qf;
-    const e = zi.filter((t) => t.price === 0 || n.owned.includes(t.id)).map((t) => t.id);
+    if (!n || !Array.isArray(n.owned)) return FREE_GUNS ? { ...Qf, owned: zi.map((t) => t.id) } : Qf;
+    const e = zi.filter((t) => FREE_GUNS || t.price === 0 || n.owned.includes(t.id)).map((t) => t.id);
     return {
       coins: Number.isSafeInteger(n.coins) && n.coins >= 0 ? n.coins : 0,
       owned: e,
       equipped: e.includes(n.equipped) ? n.equipped : gs.id,
     };
   } catch {
-    return Qf;
+    return FREE_GUNS ? { ...Qf, owned: zi.map((t) => t.id) } : Qf;
   }
 }
 function zb(n) {
@@ -374,7 +373,9 @@ const Hb = 300,
   ci = ["YOU", "VEX", "NOVA", "GHOST", "ECHO", "BOLT"],
   eu = ["#56f3dc", "#ff8464", "#b9a4ff", "#fcd472", "#77baff", "#fd9eca"],
   Wr = 1.05,
-  kb = 13.4,
+  BOT_RELOAD = 1.7,
+  kb = 18, // everyone always runs; there is no sprint key
+  FREE_GUNS = !0, // testing: every weapon is unlocked
   ap = 21.6,
   Mi = (n, e, t, i, r, s) => new Qn(new B(n, e, t), new B(i, r, s)),
   Kf = (n, e, t, i) => e > n.min.x - i && e < n.max.x + i && t > n.min.z - i && t < n.max.z + i,
@@ -405,7 +406,11 @@ class id {
         respawn: 0,
         shield: 0,
         cooldown: 0,
-        eye: 1.62,
+        eye: 1.76,
+        vy: 0,
+        lift: 0,
+        shots: 0,
+        reloading: 0,
         pace: 0,
         sliding: 0,
         recoil: 0,
@@ -490,7 +495,7 @@ class id {
         angle: Math.atan2(e.x - this.player.pos.x, -(e.z - this.player.pos.z)) + this.player.yaw,
         opacity: Math.min(1, 1.55 - (this.elapsed - e.time) * 1.55),
       })),
-      stance: this.slide > 0 ? "SLIDING" : this.sprint ? "SPRINTING" : this.crouch ? "CROUCHED" : this.focus ? "FOCUSED" : "READY",
+      stance: this.slide > 0 ? "SLIDING" : this.sprint ? "RUNNING" : this.crouch ? "CROUCHED" : this.focus ? "FOCUSED" : "READY",
     };
   }
   spawn(e, t = !1) {
@@ -502,7 +507,11 @@ class id {
       (e.respawn = 0),
       (e.shield = t ? 0 : 1.2),
       (e.cooldown = 0.25 + Math.random() * 0.5),
-      (e.eye = 1.62),
+      (e.eye = 1.76),
+      (e.vy = 0),
+      (e.lift = 0),
+      (e.shots = 0),
+      (e.reloading = 0),
       (e.pace = 0),
       (e.sliding = 0),
       (e.recoil = 0),
@@ -555,7 +564,7 @@ class id {
       for (const m of this.actors) {
         if (m === e || m.hp <= 0) continue;
         const { x, y: g, z: p } = m.pos,
-          y = a ? 0.72 : 0.48;
+          y = a ? 0.78 : 0.54;
         h.intersectBox(Mi(x - y, g + 0.05, p - y, x + y, g + m.eye + 0.36, p + y), Ei) &&
           Ei.distanceTo(i) < d &&
           ((f = m), (d = Ei.distanceTo(i)));
@@ -597,7 +606,7 @@ class id {
       return;
     }
     const c = Math.atan2(-o.x, -o.z);
-    if (((e.yaw += nd(e.yaw, c) * jr(12, t)), s && l < 34 && e.cooldown <= 0)) {
+    if (((e.yaw += nd(e.yaw, c) * jr(12, t)), (e.reloading = Math.max(0, e.reloading - t)), s && l < 34 && e.cooldown <= 0 && e.reloading <= 0)) {
       const m = $o(s).sub(i),
         x = 0.04 * l + 0.25;
       ((m.x += (Math.random() - 0.5) * x),
@@ -605,7 +614,8 @@ class id {
         (m.z += (Math.random() - 0.5) * x),
         this.fire(e, m.normalize()),
         (e.recoil = 1),
-        (e.cooldown = 0.26 + Math.random() * 0.42));
+        (e.cooldown = 0.26 + Math.random() * 0.42),
+        ++e.shots >= 12 && ((e.shots = 0), (e.reloading = BOT_RELOAD)));
     }
     o.normalize();
     let u = o.clone().multiplyScalar(s ? (l > 12 ? 0.85 : l < 4 ? -0.5 : 0.18) : 1);
@@ -628,14 +638,18 @@ class id {
     const h = e.sliding > 0 ? 10.4 + (17.2 * e.sliding) / Wr : s ? 10.7 : 18,
       d = e.pos.x,
       f = e.pos.z;
-    (this.move(e, u.x * t * h, u.z * t * h),
-      (e.eye += ((e.sliding > 0 ? 1.02 : 1.62) - e.eye) * jr(14, t)),
+    const grounded = e.lift <= 0.001;
+    grounded && e.sliding <= 0 && e.pace > 8 && Math.random() < t * 0.22 && (e.vy = 7.1);
+    this.move(e, u.x * t * h, u.z * t * h);
+    const floor = this.support(e.pos.x, e.pos.z, e.pos.y);
+    ((e.vy -= 19 * t), (e.pos.y = Math.max(floor, e.pos.y + e.vy * t)), (e.lift = e.pos.y - floor), e.lift <= 0 && (e.vy = 0));
+    ((e.eye += ((e.sliding > 0 ? 1.02 : 1.76) - e.eye) * jr(14, t)),
       (e.pace = t > 0 ? Math.hypot(e.pos.x - d, e.pos.z - f) / t : 0));
   }
-  assist(e, t) {
+  assist(e, t, lock) {
     const i = this.player,
       r = Kr(i);
-    let s = t ? 0.18 : 0.105,
+    let s = lock ? 0.62 : 0.34,
       a = 0,
       o = 0;
     for (const c of this.actors) {
@@ -648,7 +662,7 @@ class id {
         m = Math.hypot(d, f);
       m >= s || !ed(this.covers, r, u) || ((s = m), (a = d), (o = f));
     }
-    const l = jr(t ? 6 : 3, e);
+    const l = jr(lock ? 22 : t ? 10 : 7, e);
     ((i.yaw += a * l), (this.pitch += o * l));
   }
   updatePlayer(e, t, i) {
@@ -660,7 +674,7 @@ class id {
       a = i.sensitivity * 22e-6 * (this.focus ? 0.64 : 1);
     ((r.yaw -= t.dx * a),
       (this.pitch = Math.max(-1.42, Math.min(1.42, this.pitch - t.dy * a))),
-      i.aimAssist && (s("focus") || s("fire") || Math.abs(t.dx) + Math.abs(t.dy) > 0.01) && this.assist(e, !!t.touch));
+      i.aimAssist && this.assist(e, !!t.touch, s("focus") || s("fire")));
     const o = Math.max(-1, Math.min(1, Number(s("forward")) - Number(s("back")) + (t.moveY ?? 0))),
       l = Math.max(-1, Math.min(1, Number(s("right")) - Number(s("left")) + (t.moveX ?? 0))),
       c = td(r.yaw)
@@ -683,8 +697,8 @@ class id {
       (this.jumpHeld = u),
       (this.crouch = h || this.slide > 0),
       (this.focus = s("focus") && this.slide <= 0),
-      (this.sprint = s("sprint") && o > 0 && !this.crouch && !this.focus));
-    const d = this.sprint ? ap : this.crouch ? 6.2 : this.focus ? 8.2 : kb;
+      (this.sprint = !this.crouch && !this.focus && !s("fire") && this.reload <= 0 && this.velocity.length() > 11));
+    const d = this.crouch ? 6.2 : this.focus ? 8.2 : kb;
     this.slide > 0
       ? this.velocity.copy(this.slideDirection).multiplyScalar(10.4 + (17.2 * this.slide) / Wr)
       : this.velocity.lerp(c.multiplyScalar(d), jr(this.grounded ? (o || l ? 13 : 17) : 4, e));
@@ -695,7 +709,7 @@ class id {
       (r.pos.y = Math.max(m, r.pos.y + this.velocityY * e)),
       (this.grounded = r.pos.y === m),
       this.grounded && (this.velocityY = 0),
-      (r.eye += ((this.slide > 0 ? 0.84 : this.crouch ? 1.04 : 1.62) - r.eye) * jr(15, e)),
+      (r.eye += ((this.slide > 0 ? 0.84 : this.crouch ? 1.04 : 1.76) - r.eye) * jr(15, e)),
       (r.pace = this.velocity.length()));
     const x = this.weapon;
     this.reload > 0 && ((this.reload -= e), this.reload <= 0 && (this.ammo = x.capacity));
@@ -733,7 +747,7 @@ class id {
     }
   }
 }
-const vs = ["Reed", "Vale", "Atlas", "Morrow", "Sable", "Atlas North", "Rook", "Nyx"],
+const vs = ["Reed", "Vale", "Atlas", "Morrow", "Sable", "North", "Rook", "Nyx", "Kestrel", "Juno", "Dax", "Wren", "Orion", "Lark", "Brandt", "Ivy"],
   op = [12750189, 11038805, 7687224, 14000776, 9461059, 14858134, 6833202, 12289645],
   xr = [
     ["Graphite", 3753033],
@@ -757,15 +771,15 @@ const vs = ["Reed", "Vale", "Atlas", "Morrow", "Sable", "Atlas North", "Rook", "
     ["Ice", 8759771],
     ["Scarlet", 12146517],
   ],
-  tu = ["None", "Field Cap", "Ballistic Helmet", "Goggles", "Half Mask", "Headset", "Visor", "Bandana"],
-  vc = { operator: 0, suit: 0, trim: 2, gear: 0 },
+  tu = GEAR_NAMES,
+  vc = { operator: 0, suit: 0, trim: 2, gear: 0, fabric: 0 },
   lp = "volt-operator-look-v1",
   fa = (n, e) => (typeof n == "number" && Number.isInteger(n) && n >= 0 && n < e ? n : 0);
 function Gb() {
   try {
     const n = JSON.parse(localStorage.getItem(lp) ?? "null");
     return n
-      ? { operator: fa(n.operator, vs.length), suit: fa(n.suit, xr.length), trim: fa(n.trim, Ss.length), gear: fa(n.gear, tu.length) }
+      ? { operator: fa(n.operator, vs.length), suit: fa(n.suit, xr.length), trim: fa(n.trim, Ss.length), gear: fa(n.gear, tu.length), fabric: fa(n.fabric, FABRIC_NAMES.length) }
       : vc;
   } catch {
     return vc;
@@ -776,7 +790,7 @@ function Xb(n) {
     localStorage.setItem(lp, JSON.stringify(n));
   } catch {}
 }
-const Vb = (n) => ({ operator: n % vs.length, suit: (n * 3) % xr.length, trim: (n + 2) % Ss.length, gear: (n + 1) % tu.length }),
+const Vb = (n) => ({ operator: (n * 3 + 1) % vs.length, suit: (n * 3) % xr.length, trim: (n + 2) % Ss.length, gear: (n * 2 + 3) % tu.length, fabric: n % FABRIC_NAMES.length }),
   Yt = (n, e = 0.12, t = 0.57) => new so({ color: n, metalness: e, roughness: t });
 function el(n, e, t, i, r) {
   const s = new Tt(e, t);
@@ -916,60 +930,21 @@ function rd(n, e) {
   );
 }
 function up(n, e) {
-  const { operator: t, suit: i, trim: r, gear: s } = n,
+  const { operator: t, suit: i, trim: r, gear: s, fabric: fb } = n,
     a = new tn(),
     o = new tn();
   a.add(o);
-  const { oval: l, tube: c, box: u, disposeUnused: h } = cp(),
-    m = Yt(2699577, 0.24, 0.67),
-    x = Yt(new ot(xr[i][1]).multiplyScalar(0.53).getHex()),
-    S = Yt(Ss[r][1]),
-    b = Yt(3427160, 0.55, 0.22),
-    M = new tn();
-  if (s === 1 || s === 2)
-    if ((l(M, m, 0, 0.105, 0.017, 0.134, 0.099, 0.138), s === 1)) l(M, S, 0, 0.077, -0.097, 0.123, 0.016, 0.102);
-    else {
-      u(M, S, 0, 0.091, -0.103, 0.095, 0.047, 0.041);
-      for (const U of [-1, 1]) l(M, m, U * 0.108, 0.006, 0.032, 0.033, 0.096, 0.091);
-    }
-  if (s === 3 || s === 6) {
-    for (const U of [-1, 1])
-      (l(M, x, U * 0.055, 0.019, -0.105, 0.063, 0.035, 0.032), l(M, b, U * 0.056, 0.019, -0.132, 0.049, 0.024, 0.016));
-    u(M, S, 0, 0.019, -0.132, 0.039, 0.02, 0.024);
-  }
-  if (s === 4 || s === 7) {
-    l(M, s === 4 ? m : S, 0, -0.061, -0.097, 0.097, s === 4 ? 0.066 : 0.034, 0.045);
-    for (const U of [-1, 1]) l(M, x, U * 0.062, -0.061, -0.113, 0.026, 0.021, 0.018);
-  }
-  if (s === 5) {
-    for (const U of [-1, 1]) l(M, m, U * 0.108, 0.015, 0.02, 0.036, 0.052, 0.046);
-    c(M, S, [0.12, 0, 0.015], [0.087, -0.064, -0.11], 0.008);
-  }
   const N = [new tn(), new tn()],
     z = [new tn(), new tn()],
-    I = e ? nu(e) : null;
-  I && (I.scale.setScalar(0.82), I.position.set(0.1, 1.26, -0.11), o.add(I));
-  h(M);
-  for (const U of [m, x, S, b]) {
-    let j = !1;
-    (M.traverse((G) => {
-      G instanceof Tt && G.material === U && (j = !0);
-    }),
-      j || U.dispose());
-  }
-  (M.traverse((U) => {
-    U instanceof Tt && (U.castShadow = !0);
-  }),
-    a.traverse((U) => {
-      U instanceof Tt && ((U.castShadow = !0), (U.receiveShadow = !0));
-    }));
-  const rig = { root: a, torso: o, legs: N, arms: z, held: I, phase: 0 };
+    I = e ? createGun(e) : null;
+  I && (I.position.set(0.1, 1.26, -0.11), o.add(I));
+  const rig = { root: a, torso: o, legs: N, arms: z, held: I, phase: 0, air: 0 };
   attachHuman(rig, {
     model: t,
     suit: xr[i][1],
     trim: Ss[r][1],
-    gear: M,
-    hideHair: s === 1 || s === 2,
+    gear: s,
+    fabric: fb ?? 0,
     hold: e ? (e.category === "Melee" ? "melee" : "gun") : "none",
   });
   return rig;
@@ -988,7 +963,7 @@ function fr(n) {
   const i = new Set();
   (t.forEach((r) => {
     if (r instanceof so && !r.userData.shared) for (const s of [r.map, r.bumpMap, r.normalMap]) s && i.add(s);
-    r.dispose();
+    r.userData.keep || r.dispose();
   }),
     i.forEach((r) => r.dispose()));
 }
@@ -1100,19 +1075,10 @@ function Wb(n) {
   }
   const f = eu.slice(1).map(($, H) => {
       const Q = up(Vb(H + 1), zi[10 + H]);
-      return (t.add(Q.root), Q);
+      return (Q.root.scale.setScalar(FIGHTER_SCALE), t.add(Q.root), Q);
     }),
     m = new tn();
   i.add(m);
-  const x = s(6710886),
-    g = s(3356471),
-    p = s(12094571),
-    y = new Tt(new Xc(0.075, 0.28, 4, 12), x);
-  ((y.rotation.x = -0.92), y.position.set(0.052, -0.13, 0.13), m.add(y));
-  const S = new Tt(new ms(0.074, 12, 8), g);
-  (S.scale.set(0.95, 0.7, 1.25), S.position.set(0.045, -0.049, 0.025), m.add(S));
-  const b = new Tt(new ms(0.06, 12, 8), p);
-  (b.scale.set(0.72, 0.92, 0.76), b.position.set(0.033, -0.052, -0.025), m.add(b));
   const R = new tn();
   i.add(R);
   let w, v;
@@ -1135,7 +1101,8 @@ function Wb(n) {
     j = 0,
     G = 0,
     ae,
-    X = -1;
+    X = -1,
+    runK = 0;
   const Y = new B(),
     he = () => {
       !n.clientWidth ||
@@ -1182,22 +1149,21 @@ function Wb(n) {
             (i.fov =
               ce.fov - G * ($.weapon.category === "Sniper" ? 38 : 18) + (ce.motion ? Math.min(8, Math.max(0, _e.pace - 8) * 0.44) : 0)));
         }
-        (i.updateProjectionMatrix(), w !== $.weapon && (v && (R.remove(v), fr(v)), (w = $.weapon), (v = nu(w)), R.add(v)));
+        (i.updateProjectionMatrix(), w !== $.weapon && (v && (R.remove(v), fr(v)), (w = $.weapon), (v = createGun(w)), R.add(v)));
         const Le = $.weapon.category === "Melee";
         R.visible = !H && _e.hp > 0;
         const We = $.reload > 0 ? Math.sin(($.reload / $.weapon.reload) * Math.PI) : 0,
-          Ze = $.sprint && !$.focus ? Math.min(1, _e.pace / ap) : 0;
-        (R.position.set(0.32 * (1 - G) + 0.11 * Ze, -0.275 + 0.145 * G - j * 0.5 - 0.22 * We - 0.08 * Ze, -0.62 + $.recoil * 0.105),
-          R.rotation.set(-0.07 - 0.42 * We - 0.19 * Ze, 0.065 * (1 - G), -0.085 - 0.2 * Ze),
+          Ze = (runK += (($.sprint && !H ? 1 : 0) - runK) * (1 - Math.exp(-9 * ye))),
+          Ae = Math.max(-1, Math.min(1, $.velocityY / 7));
+        v && v.userData.reload && v.userData.reload(We);
+        (R.position.set(0.32 * (1 - G) + 0.11 * Ze, -0.275 + 0.145 * G - j * 0.5 - 0.22 * We - 0.08 * Ze - 0.05 * Ae + Math.abs(Math.sin(k)) * 0.022 * Ze, -0.62 + $.recoil * 0.105),
+          R.rotation.set(-0.07 + 0.3 * We - 0.19 * Ze + 0.09 * Ae, 0.065 * (1 - G), -0.085 - 0.2 * Ze),
           Le &&
             (R.position.set(0.39, -0.36, -0.78), R.rotation.set(-0.38 - $.recoil * 1.43, 0.13 - $.recoil * 0.47, -0.25 - $.recoil * 1.19)),
           (m.visible = R.visible),
           m.position.copy(R.position),
           (m.position.x += ce.motion ? Math.sin(k * 0.5) * Math.min(0.019, _e.pace * 0.0015) : 0),
           m.rotation.copy(R.rotation),
-          x.color.setHex(xr[xe.suit][1]),
-          g.color.setHex(Ss[xe.trim][1]),
-          p.color.setHex(op[xe.operator]),
           i.updateMatrixWorld(!0),
           Y.set(0, 0.023, -0.69),
           R.localToWorld(Y),
@@ -1206,15 +1172,19 @@ function Wb(n) {
               Je = f[be];
             (ee.position.copy(He.pos), (ee.rotation.y = He.yaw), (ee.visible = He.hp > 0), Ie && (Je.phase += ye * (6.5 + He.pace * 0.54)));
             const Z = He.sliding > 0,
-              L = Math.sin(Je.phase) * Math.min(0.83, He.pace * 0.075);
+              run = Math.min(1, He.pace / 14),
+              L = Math.sin(Je.phase) * Math.min(0.83, He.pace * 0.075),
+              rl = He.reloading > 0 ? Math.sin((He.reloading / BOT_RELOAD) * Math.PI) : 0;
+            Je.air += (Math.min(1, He.lift * 2.4) - Je.air) * (1 - Math.exp(-14 * ye));
             ((V.position.y = Z ? -0.42 : Math.abs(L) * 0.06),
-              (V.rotation.x = Z ? 0.26 : -He.recoil * 0.075),
+              (V.rotation.x = Z ? 0.26 : -He.recoil * 0.075 - 0.13 * run),
+              (V.rotation.y = Z ? 0 : Math.sin(Je.phase) * 0.07 * run),
               (ie[0].rotation.x = Z ? -1.04 : L),
               (ie[1].rotation.x = Z ? 0.78 : -L),
               (ie[0].position.y = ie[1].position.y = Z ? 0.57 : 0.89),
               (te[0].rotation.x = te[1].rotation.x = -He.recoil * 0.085),
               De && (De.position.z = -0.11 + He.recoil * 0.085),
-              Je.sync && Je.sync(Z));
+              Je.sync && Je.sync(Z, Je.air, rl));
           }),
           N.forEach(({ line: ee, particle: V }, ie) => {
             const te = $.beams[ie];
@@ -1482,14 +1452,15 @@ function qb({ weapon: n }) {
         const b = new Jc(S, 3);
         (b.position.set(g, p, y), r.add(b));
       }
-      const a = nu(n),
-        o = new Qn().setFromObject(a),
-        l = o.getCenter(new B());
-      a.position.sub(l);
-      const c = new tn();
+      const a = createGun(n),
+        c = new tn();
       (c.add(a), r.add(c));
-      const u = o.getSize(new B()).length();
-      (c.scale.setScalar(1.65 / Math.max(0.5, u)), t.appendChild(i.domElement), i.setPixelRatio(Math.min(1.6, devicePixelRatio)));
+      a.userData.ready.then(() => {
+        const o = new Qn().setFromObject(a),
+          l = o.getCenter(new B());
+        (a.position.sub(l), c.scale.setScalar(1.75 / Math.max(0.3, o.getSize(new B()).length())));
+      });
+      ( t.appendChild(i.domElement), i.setPixelRatio(Math.min(1.6, devicePixelRatio)));
       const h = () => {
           const g = t.clientWidth,
             p = t.clientHeight;
@@ -1828,7 +1799,6 @@ function Jb({ onClose: n, onStart: e }) {
   );
 }
 const Yb = [
-  ["sprint", "Sprint"],
   ["jump", "Jump"],
   ["slide", "Slide"],
   ["reload", "Reload"],
@@ -1987,6 +1957,7 @@ function Kb({ look: n, save: e, close: t }) {
       ["operator", "Operator", vs],
       ["suit", "Uniform", xr.map((d) => d[0])],
       ["trim", "Armor trim", Ss.map((d) => d[0])],
+      ["fabric", "Pattern", FABRIC_NAMES],
       ["gear", "Headgear", tu],
     ];
   return T.jsxs("dialog", {
@@ -2285,7 +2256,6 @@ export default function VoltArena() {
       [Tn(te.focus), "Focus"],
       [Tn(te.reload), "Recharge"],
       [Tn(te.jump), "Jump"],
-      [Tn(te.sprint), "Sprint"],
       [Tn(te.slide), "Slide / Crouch"],
       ["Esc", "Pause"],
     ],

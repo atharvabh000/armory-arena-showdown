@@ -1,7 +1,20 @@
 // Real human bodies for the fighters. Each operator is a rigged, textured human model
 // (MakeHuman output, CC0 — see src/assets/models/CREDITS.md). The models ship without
 // animation clips, so walking, sliding and weapon holds are posed on the bones here.
-import { Box3, Color, Group, Mesh, MeshStandardMaterial, Object3D, Quaternion, SkinnedMesh, Vector3 } from "three";
+import {
+  Box3,
+  CanvasTexture,
+  Color,
+  Group,
+  Mesh,
+  MeshStandardMaterial,
+  Object3D,
+  Quaternion,
+  SkinnedMesh,
+  SRGBColorSpace,
+  Vector3,
+  type Texture,
+} from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
@@ -51,25 +64,26 @@ const HUMANS = [
 ] as const;
 
 /** Names shown in the Wardrobe, in the same order as the gear models below (after "None"). */
-export const GEAR_NAMES = ["None", "Glasses", "Round Spectacles", "Bucket Hat", "Beanie", "Cap", "Helmet", "Goggles", "Balaclava"];
+export const GEAR_NAMES = ["None", "Glasses", "Round Spectacles", "Bucket Hat", "Beanie", "Hard Cap", "Helmet", "Goggles", "Balaclava"];
 /**
- * How each headgear model sits on a 1.78 m person: `scale`, `drop` (model origin below the top of the head),
- * `forward` (toward the face), which hair it covers and whether it takes the trim colour.
+ * How each headgear model sits on a 1.78 m person: `w` is its width on the head, `sy` squashes its height,
+ * `top` is where its highest point sits relative to the top of the head, `front` (when set) is how far its
+ * front sits ahead of the head centre, `z` shifts it forward, `hide` says which hair it covers.
  */
-const GEAR = [
-  { url: gear0.url, scale: 1.02, drop: 0.142, forward: 0.088, hide: "none", trim: false },
-  { url: gear1.url, scale: 0.88, drop: 0.118, forward: 0.09, hide: "none", trim: false },
-  { url: gear2.url, scale: 0.98, drop: 0.085, forward: 0.0, hide: "hair", trim: false },
-  { url: gear3.url, scale: 0.86, drop: 0.15, forward: 0.0, hide: "hair", trim: true },
-  { url: gear4.url, scale: 0.72, drop: 0.165, forward: 0.0, hide: "hair", trim: true },
-  { url: gear5.url, scale: 0.76, drop: 0.175, forward: 0.0, hide: "hair", trim: true },
-  { url: gear6.url, scale: 0.8, drop: 0.16, forward: 0.0, hide: "none", trim: false },
-  { url: gear7.url, scale: 0.92, drop: 0.275, forward: 0.0, hide: "all", trim: true },
-] as const;
+const GEAR: readonly { url: string; w: number; sy: number; top: number; front?: number; z: number; hide: string; trim: boolean }[] = [
+  { url: gear0.url, w: 0.146, sy: 1, top: -0.098, front: 0.106, z: 0, hide: "none", trim: false },
+  { url: gear1.url, w: 0.15, sy: 1, top: -0.1, front: 0.106, z: 0, hide: "none", trim: false },
+  { url: gear2.url, w: 0.3, sy: 1, top: 0.03, z: 0, hide: "hair", trim: false },
+  { url: gear3.url, w: 0.2, sy: 0.72, top: 0.03, z: 0, hide: "hair", trim: true },
+  { url: gear4.url, w: 0.225, sy: 1, top: 0.04, z: 0, hide: "hair", trim: true },
+  { url: gear5.url, w: 0.23, sy: 1, top: 0.05, z: 0, hide: "hair", trim: true },
+  { url: gear6.url, w: 0.2, sy: 1, top: -0.075, z: 0, hide: "none", trim: false },
+  { url: gear7.url, w: 0.19, sy: 1, top: 0.012, z: 0, hide: "all", trim: true },
+];
 
-/** Fabric patterns for clothes: name and the three blotch colours laid over the base. */
+/** Fabric patterns for clothes: name and the four colours of the pattern. */
 export const FABRIC_NAMES = ["Plain", "Woodland", "Desert", "Urban", "Arctic", "Tiger", "Night"];
-const FABRICS = [
+const FABRICS: readonly (readonly string[] | null)[] = [
   null,
   ["#5b6b3a", "#3f4a2a", "#7a6a48", "#23281b"],
   ["#c9b48a", "#a88f63", "#e0d2b0", "#8a7350"],
@@ -77,18 +91,19 @@ const FABRICS = [
   ["#e8ecef", "#c3cad1", "#9aa5b0", "#f8fafb"],
   ["#8a7a3c", "#2a2a1c", "#5c5a2e", "#16160f"],
   ["#23272e", "#15181d", "#343a44", "#0c0e11"],
-] as const;
+];
+const TIGER = 5;
 
 /** Bots and fighters are drawn this much larger than life. */
 export const FIGHTER_SCALE = 1.12;
-const HEAD_BACK = 0.02; // head centre sits this far in front of the head bone
 
 // Feel constants for the bone poses.
 const KNEE_BASE = 0.1;
 const KNEE_BACK = 0.95;
 const KNEE_FRONT = 0.45;
 const SLIDE = { frontThigh: 1.35, frontKnee: 0.25, backThigh: 1.5, backKnee: 2.0 };
-const GEAR_SCALE = new Vector3(0.78, 0.76, 0.9);
+const JUMP = { thigh: [0.95, 0.3], knee: [1.5, 0.95] } as const; // legs tucked in the air
+const RELOAD_TILT = 0.2; // the gun tips up while the magazine is changed
 
 export type Hold = "none" | "gun" | "melee";
 export interface HumanRig {
@@ -97,14 +112,17 @@ export interface HumanRig {
   legs: Object3D[];
   arms: Object3D[];
   held: Object3D | null;
-  sync?: (sliding: boolean) => void;
+  /** `air` and `reload` run from 0 to 1. */
+  sync?: (sliding: boolean, air: number, reload: number) => void;
 }
 export interface HumanLook {
   model: number;
   suit: number;
   trim: number;
-  gear: Object3D;
-  hideHair: boolean;
+  /** Index into GEAR_NAMES. */
+  gear: number;
+  /** Index into FABRIC_NAMES. */
+  fabric: number;
   hold: Hold;
 }
 
@@ -113,19 +131,49 @@ interface Source {
   height: number;
   minY: number;
 }
+interface GearSource {
+  scene: Object3D;
+  box: Box3;
+}
+
+const newLoader = () => {
+  const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  return loader;
+};
 
 const cache = new Map<number, Promise<Source>>();
 function load(index: number): Promise<Source> {
   let p = cache.get(index);
   if (!p) {
-    const loader = new GLTFLoader();
-    loader.setMeshoptDecoder(MeshoptDecoder);
     const entry = HUMANS[index] ?? HUMANS[0];
-    p = loader.loadAsync(entry.url).then((gltf) => {
-      const box = new Box3().setFromObject(gltf.scene);
-      return { scene: gltf.scene, height: Math.max(0.01, box.max.y - box.min.y), minY: box.min.y };
-    });
+    p = newLoader()
+      .loadAsync(entry.url)
+      .then((gltf) => {
+        const box = new Box3().setFromObject(gltf.scene);
+        return { scene: gltf.scene, height: Math.max(0.01, box.max.y - box.min.y), minY: box.min.y };
+      });
     cache.set(index, p);
+  }
+  return p;
+}
+
+const gearCache = new Map<number, Promise<GearSource>>();
+function loadGear(index: number): Promise<GearSource | null> {
+  const entry = GEAR[index - 1];
+  if (!entry) return Promise.resolve(null);
+  let p = gearCache.get(index);
+  if (!p) {
+    p = newLoader()
+      .loadAsync(entry.url)
+      .then((gltf) => {
+        gltf.scene.updateMatrixWorld(true);
+        gltf.scene.traverse((o) => {
+          if (o instanceof Mesh) o.userData["shared"] = true;
+        });
+        return { scene: gltf.scene, box: new Box3().setFromObject(gltf.scene) };
+      });
+    gearCache.set(index, p);
   }
   return p;
 }
@@ -148,6 +196,78 @@ const kind = (name: string) =>
           : /beard|moustache/i.test(name)
             ? "beard"
             : "hair";
+
+const fabricCache = new Map<string, Texture>();
+/** The garment's own texture with a printed pattern laid under its folds and shading. */
+function fabricTexture(base: Texture, fabric: number): Texture | null {
+  const colors = FABRICS[fabric];
+  const image = base.image as CanvasImageSource | undefined;
+  if (!colors || !image) return null;
+  const key = `${base.uuid}:${fabric}`;
+  const hit = fabricCache.get(key);
+  if (hit) return hit;
+  const size = 512;
+  const make = () => {
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    return c;
+  };
+  const canvas = make();
+  const g = canvas.getContext("2d");
+  const shade = make();
+  const sg = shade.getContext("2d");
+  if (!g || !sg) return null;
+  try {
+    // Folds and seams of the garment, without its colour.
+    sg.drawImage(image, 0, 0, size, size);
+    sg.globalCompositeOperation = "saturation";
+    sg.fillStyle = "#808080";
+    sg.fillRect(0, 0, size, size);
+
+    let seed = 97 + fabric * 131;
+    const rnd = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    g.fillStyle = colors[0] ?? "#666";
+    g.fillRect(0, 0, size, size);
+    for (let layer = 1; layer < colors.length; layer++) {
+      g.fillStyle = colors[layer] ?? "#333";
+      for (let n = 0; n < 46; n++) {
+        const cx = rnd() * size;
+        const cy = rnd() * size;
+        for (let k = 0; k < 4; k++) {
+          const stripe = fabric === TIGER;
+          g.beginPath();
+          g.ellipse(
+            cx + (rnd() - 0.5) * 34,
+            cy + (rnd() - 0.5) * (stripe ? 8 : 34),
+            stripe ? 30 + rnd() * 46 : 7 + rnd() * 17,
+            stripe ? 3 + rnd() * 5 : 6 + rnd() * 14,
+            stripe ? (rnd() - 0.5) * 0.5 : rnd() * Math.PI,
+            0,
+            Math.PI * 2,
+          );
+          g.fill();
+        }
+      }
+    }
+    g.globalCompositeOperation = "soft-light";
+    g.drawImage(shade, 0, 0);
+    g.globalCompositeOperation = "destination-in";
+    g.drawImage(image, 0, 0, size, size);
+  } catch {
+    return null;
+  }
+  const tex = new CanvasTexture(canvas);
+  tex.flipY = base.flipY;
+  tex.wrapS = base.wrapS;
+  tex.wrapT = base.wrapT;
+  tex.colorSpace = SRGBColorSpace;
+  tex.anisotropy = 4;
+  fabricCache.set(key, tex);
+  return tex;
+}
 
 const v1 = new Vector3();
 const v2 = new Vector3();
@@ -181,24 +301,46 @@ function reach(upper: Object3D, lower: Object3D, hand: Object3D, target: Vector3
   aim(lower, hand, s.clone().addScaledVector(d, dist).sub(elbow).normalize());
 }
 
-function disposeTree(o: Object3D) {
-  o.traverse((m) => {
-    if (m instanceof Mesh) {
-      m.geometry.dispose();
-      for (const mat of Array.isArray(m.material) ? m.material : [m.material]) mat.dispose();
-    }
+/** Builds the headgear model, sized and placed around the origin at the top of the head, facing -Z. */
+function buildGear(index: number, src: GearSource, trim: number, f: number): Object3D {
+  const spec = GEAR[index - 1];
+  const holder = new Group();
+  if (!spec) return holder;
+  const model = src.scene.clone(true);
+  const size = src.box.getSize(new Vector3());
+  const s = (spec.w * f) / Math.max(0.001, size.x);
+  model.scale.set(s, s * spec.sy, s);
+  const cx = (src.box.min.x + src.box.max.x) / 2;
+  model.position.set(
+    -cx * s,
+    spec.top * f - src.box.max.y * s * spec.sy,
+    spec.front === undefined ? spec.z * f : spec.front * f - src.box.max.z * s,
+  );
+  model.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    o.castShadow = true;
+    if (!spec.trim) return;
+    const m = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (!(m instanceof MeshStandardMaterial)) return;
+    const hsl = { h: 0, s: 0, l: 0 };
+    m.color.getHSL(hsl);
+    if (hsl.l < 0.12 || m.transparent) return;
+    const mat = m.clone();
+    mat.userData["shared"] = true;
+    mat.color.set(trim);
+    o.material = mat;
   });
+  holder.rotation.y = Math.PI; // models face +Z
+  holder.add(model);
+  return holder;
 }
 
 /** Loads the operator's body and mounts it on the rig once it arrives. */
 export function attachHuman(rig: HumanRig, look: HumanLook) {
   const entry = HUMANS[look.model] ?? HUMANS[0];
-  load(look.model)
-    .then((src) => {
-      if (rig.root.userData["dead"]) {
-        disposeTree(look.gear);
-        return;
-      }
+  Promise.all([load(look.model), loadGear(look.gear)])
+    .then(([src, gearSrc]) => {
+      if (rig.root.userData["dead"]) return;
       const body = cloneSkinned(src.scene);
       const k = entry.height / src.height;
       const wrap = new Group();
@@ -207,6 +349,7 @@ export function attachHuman(rig: HumanRig, look: HumanLook) {
       wrap.position.y = -src.minY * k;
       wrap.add(body);
 
+      const hide = GEAR[look.gear - 1]?.hide ?? "none";
       const suit = tint(look.suit);
       const trim = tint(look.trim);
       body.traverse((o) => {
@@ -220,12 +363,17 @@ export function attachHuman(rig: HumanRig, look: HumanLook) {
         const mat = src0.clone();
         mat.userData["shared"] = true;
         const what = kind(src0.name);
-        if (what === "clothes") mat.color.copy(suit);
-        else if (what === "shoes") mat.color.copy(trim).lerp(new Color(0xffffff), 0.35);
+        if (what === "clothes") {
+          const printed = mat.map ? fabricTexture(mat.map, look.fabric) : null;
+          if (printed) {
+            mat.map = printed;
+            mat.color.set(0xffffff).lerp(suit, 0.18);
+          } else mat.color.copy(suit);
+        } else if (what === "shoes") mat.color.copy(trim).lerp(new Color(0xffffff), 0.35);
         else if (what === "skin") {
           mat.metalness = 0;
           mat.roughness = Math.max(mat.roughness, 0.62);
-        } else if (what === "hair" && look.hideHair) o.visible = false;
+        } else if ((what === "hair" && hide !== "none") || (what === "beard" && hide === "all")) o.visible = false;
         o.material = mat;
       });
 
@@ -242,12 +390,12 @@ export function attachHuman(rig: HumanRig, look: HumanLook) {
       const sides = [side("l"), side("r")] as const; // left is -X after the turn, like legs[0]
       const head = bone("head");
 
-      let shoulderY = entry.height * 0.8;
+      // The support arm has two poses: on the foregrip, and down at the magazine while reloading.
+      let support: { upper: Object3D; lower: Object3D; hold: [Quaternion, Quaternion]; mag: [Quaternion, Quaternion] } | undefined;
       sides.forEach((b, i) => {
         if (!b.upper || !b.lower || !b.hand) return;
         const sign = i === 0 ? -1 : 1;
         const s = b.upper.getWorldPosition(new Vector3());
-        shoulderY = s.y;
         const gunY = s.y - 0.08;
         if (rig.held) {
           rig.held.position.x = 0.1;
@@ -256,7 +404,14 @@ export function attachHuman(rig: HumanRig, look: HumanLook) {
         if (look.hold === "gun" && i === 1) {
           reach(b.upper, b.lower, b.hand, new Vector3(0.11, gunY - 0.1, -0.06), new Vector3(0.7, -1, 0.5));
         } else if (look.hold === "gun") {
+          const rest: [Quaternion, Quaternion] = [b.upper.quaternion.clone(), b.lower.quaternion.clone()];
+          reach(b.upper, b.lower, b.hand, new Vector3(0.1, gunY - 0.24, -0.2), new Vector3(-0.6, -1, 0.1));
+          const mag: [Quaternion, Quaternion] = [b.upper.quaternion.clone(), b.lower.quaternion.clone()];
+          b.upper.quaternion.copy(rest[0]);
+          b.lower.quaternion.copy(rest[1]);
+          b.upper.updateWorldMatrix(false, true);
           reach(b.upper, b.lower, b.hand, new Vector3(0.09, gunY - 0.05, -0.36), new Vector3(-0.6, -1, 0.1));
+          support = { upper: b.upper, lower: b.lower, hold: [b.upper.quaternion.clone(), b.lower.quaternion.clone()], mag };
         } else if (look.hold === "melee" && i === 1) {
           reach(b.upper, b.lower, b.hand, new Vector3(0.12, gunY - 0.2, -0.02), new Vector3(0.6, -1, 0.6));
         } else {
@@ -266,17 +421,14 @@ export function attachHuman(rig: HumanRig, look: HumanLook) {
       });
 
       // Headgear rides on the head bone.
-      if (head && look.gear.children.length) {
+      if (head && gearSrc) {
         const hp = head.getWorldPosition(new Vector3());
         const f = entry.height / 1.78;
-        const holder = new Group();
-        holder.position.set(hp.x, entry.height - 0.142 * f, hp.z - 0.012 * f);
-        look.gear.position.set(0, 0, 0);
-        look.gear.scale.copy(GEAR_SCALE).multiplyScalar(f);
-        holder.add(look.gear);
+        const holder = buildGear(look.gear, gearSrc, look.trim, f);
+        holder.position.set(hp.x, entry.height - 0.015 * f, hp.z - 0.012 * f);
         holder.updateMatrixWorld(true);
         head.attach(holder);
-      } else disposeTree(look.gear);
+      }
 
       // Legs swing about the character's left-right axis.
       const hinge = (b: Object3D | undefined) => {
@@ -289,19 +441,32 @@ export function attachHuman(rig: HumanRig, look: HumanLook) {
       const turn = (h: ReturnType<typeof hinge>, angle: number) => {
         if (h) h.b.quaternion.copy(q.setFromAxisAngle(h.axis, angle)).multiply(h.rest);
       };
-      rig.sync = (sliding) => {
+      let lastReload = -1;
+      rig.sync = (sliding, air, reload) => {
         legs.forEach((leg, i) => {
           const a = rig.legs[i]?.rotation.x ?? 0;
           if (sliding) {
             turn(leg.thigh, i === 0 ? SLIDE.frontThigh : SLIDE.backThigh);
             turn(leg.calf, -(i === 0 ? SLIDE.frontKnee : SLIDE.backKnee));
           } else {
-            turn(leg.thigh, a);
-            turn(leg.calf, -(KNEE_BASE + (a < 0 ? KNEE_BACK : KNEE_FRONT) * Math.abs(a)));
+            const knee = KNEE_BASE + (a < 0 ? KNEE_BACK : KNEE_FRONT) * Math.abs(a);
+            turn(leg.thigh, a + ((JUMP.thigh[i] ?? 0) - a) * air);
+            turn(leg.calf, -(knee + ((JUMP.knee[i] ?? 0) - knee) * air));
           }
         });
+        if (reload !== lastReload) {
+          lastReload = reload;
+          if (support) {
+            support.upper.quaternion.slerpQuaternions(support.hold[0], support.mag[0], reload);
+            support.lower.quaternion.slerpQuaternions(support.hold[1], support.mag[1], reload);
+          }
+          if (rig.held) {
+            rig.held.rotation.x = RELOAD_TILT * reload;
+            const open = rig.held.userData["reload"] as ((k: number) => void) | undefined;
+            open?.(reload);
+          }
+        }
       };
-      void shoulderY;
       rig.torso.add(wrap);
     })
     .catch((err) => console.error("Could not load fighter model", err));
