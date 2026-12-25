@@ -1,10 +1,8 @@
 # Roadmap
 
-- [ ] Fighters and bots a little bigger
-- [ ] Much stronger auto-aim
-- [ ] Running, jumping and reloading animations on fighters
-- [ ] Remove sprint key; everyone always runs (confirmed by user)
-- [ ] Realistic headgear (cap, glasses, helmet…)
-- [ ] More clothes / operators
-- [ ] Realistic guns
-- [ ] All guns free for testing
+- [ ] Fighters fuller, bigger and better looking
+- [ ] Bots: different look each match, Indian names (skill unchanged — confirmed)
+- [ ] First-person view: hands visible holding the gun
+- [ ] Reload with hand and finger movement
+- [ ] Realistic firing and reload sounds
+- [ ] Replace gun list with: MP40, UMP, Thompson, Skorpion, MP5 / AN94, AK47, XM8, PARAFAL / Kar98k, AWM, M82B / M1887, M1014, Trogon, MAG-7
