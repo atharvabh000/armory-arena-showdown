@@ -31,6 +31,8 @@
 | gun-1-7.glb | Carry Handle Rifle — https://3dassets.dev/assets/mega-weapon-pack-carry-handle-rifle-29c0cf14 | CC0 1.0 |
 | gun-1-8.glb | Wood Stock Rifle — https://3dassets.dev/assets/mega-weapon-pack-wood-stock-rifle-17611779 | CC0 1.0 |
 | gun-1-9.glb | Heavy Tri Rail Carbine — https://3dassets.dev/assets/mega-weapon-pack-heavy-tri-rail-carbine-5d193506 | CC0 1.0 |
+| gun-1-10.glb | Folding Stock Rifle — https://3dassets.dev/assets/mega-weapon-pack-folding-stock-rifle-0d758f97 | CC0 1.0 |
+| gun-2-10.glb | Lever Action Rifle — https://3dassets.dev/assets/mega-weapon-pack-lever-action-rifle-04bc19c8 | CC0 1.0 |
 | gun-2-0.glb | Pump Shotgun — https://3dassets.dev/assets/mega-weapon-pack-pump-shotgun-2c9708bd | CC0 1.0 |
 | gun-2-1.glb | Sawn Off Shotgun — https://3dassets.dev/assets/mega-weapon-pack-sawn-off-shotgun-431c9190 | CC0 1.0 |
 | gun-2-2.glb | Semi Automatic Shotgun — https://3dassets.dev/assets/mega-weapon-pack-semi-auto-shotgun-2503aab1 | CC0 1.0 |

@@ -65,6 +65,7 @@ import {
 import "./volt.css";
 import { attachHuman, GEAR_NAMES, FABRIC_NAMES, FIGHTER_SCALE } from "./humans";
 import { createGun } from "./guns";
+import { SOUND_URLS } from "./sounds";
 
 const mt = (n, e, t) => {
   const k = typeof e != "symbol" ? e + "" : e;
@@ -296,52 +297,71 @@ function Lb(n) {
   } catch {}
 }
 const rp = ["SMG", "AR", "Shotgun", "Sniper", "Melee"],
-  Nb = {
-    SMG: ["Wasp", "Needle", "Vectorline", "Kestrel", "Jackal", "Murmur", "Hornet", "Katydid", "Specter", "Viper"],
-    AR: ["Sentinel", "Carbine", "Ridgeline", "Havoc", "Talon", "Breaker", "Longbow", "Vanguard", "Rook", "Thunderhead"],
-    Shotgun: ["Breach", "Cinder", "Hammer", "Sundown", "Scatterline", "Anvil", "Ironjaw", "Boiler", "Backdraft", "Aftershock"],
-    Sniper: ["Farpoint", "Meridian", "Surveyor", "Peregrine", "Northstar", "Watchtower", "Glacier", "Horizon", "Eclipse", "Zenith"],
-    Melee: [
-      "Field Knife",
-      "Shock Baton",
-      "Kukri",
-      "Trench Blade",
-      "Utility Axe",
-      "War Pick",
-      "Arc Machete",
-      "Twin Edge",
-      "Sledge",
-      "Foundry Sword",
-    ],
-  },
-  Ib = {
-    SMG: [18, 0.105, 29, 28, 1, 0.031, 1.17],
-    AR: [29, 0.18, 25, 54, 1, 0.019, 1.48],
-    Shotgun: [15, 0.73, 6, 24, 7, 0.105, 1.87],
-    Sniper: [81, 1.02, 5, 95, 1, 0.004, 2.15],
-    Melee: [52, 0.53, 0, 2.85, 1, 0, 0],
-  },
+  // name, category, model, damage, interval (s), magazine, range, pellets, spread, reload (s), shot sound, reload sound
+  GUNS = [
+    ["MP40", "SMG", "0-0", 20, 0.115, 32, 28, 1, 0.028, 1.7, "mp40", "smg"],
+    ["UMP", "SMG", "0-7", 22, 0.1, 25, 30, 1, 0.027, 1.7, "ump", "smg"],
+    ["Thompson", "SMG", "0-6", 21, 0.085, 50, 27, 1, 0.036, 1.7, "thompson", "smg"],
+    ["Skorpion", "SMG", "0-1", 15, 0.07, 20, 22, 1, 0.038, 1.7, "skorpion", "smg"],
+    ["MP5", "SMG", "0-5", 18, 0.075, 30, 30, 1, 0.026, 1.7, "mp5", "smg"],
+    ["AN94", "AR", "1-0", 27, 0.1, 30, 58, 1, 0.016, 1.7, "an94", "rifle"],
+    ["AK47", "AR", "1-8", 33, 0.1, 30, 54, 1, 0.024, 1.7, "ak47", "rifle"],
+    ["XM8", "AR", "1-7", 26, 0.08, 30, 56, 1, 0.017, 1.7, "xm8", "rifle"],
+    ["PARAFAL", "AR", "1-10", 36, 0.13, 20, 62, 1, 0.018, 1.7, "parafal", "rifle"],
+    ["Kar98k", "Sniper", "3-0", 82, 1.15, 5, 95, 1, 0.004, 2.4, "kar98k", "bolt"],
+    ["AWM", "Sniper", "3-1", 100, 1.35, 5, 110, 1, 0.003, 2.4, "awm", "bolt"],
+    ["M82B", "Sniper", "3-9", 95, 0.75, 10, 120, 1, 0.006, 2.4, "m82b", "bolt"],
+    ["M1887", "Shotgun", "2-10", 20, 0.85, 5, 22, 7, 0.11, 1.9, "m1887", "lever"],
+    ["M1014", "Shotgun", "2-2", 15, 0.38, 7, 24, 7, 0.1, 2.6, "m1014", "shells"],
+    ["Trogon", "Shotgun", "2-8", 17, 0.5, 6, 30, 7, 0.07, 2.3, "trogon", "magshotgun"],
+    ["MAG-7", "Shotgun", "2-4", 14, 0.55, 5, 20, 7, 0.12, 2.3, "mag7", "magshotgun"],
+  ],
+  MELEE = ["Combat Knife", "Telescopic Baton", "Bowie Knife", "Bayonet", "Tomahawk", "Fire Axe", "Machete", "Straight Sword", "Sledgehammer", "Curved Sword"],
   Yf = [6083773, 15376504, 10598615, 10787798, 12309632, 13596788, 14399874, 9422555, 13224126, 14799747],
-  zi = rp.flatMap((n, e) =>
-    Nb[n].map((t, i) => {
-      const [r, s, a, o, l, c, u] = Ib[n];
-      return {
-        id: `${e}-${i}`,
-        name: t,
-        category: n,
-        damage: r + (i % 4) * Math.max(1, Math.round(r * 0.07)),
-        interval: s * (1 + (i % 4) * 0.07 - (i % 2) * 0.12),
-        capacity: a ? a + (i % 5) * (n === "AR" || n === "SMG" ? 2 : 1) : 0,
-        range: o * (1 + (i % 3) * 0.08),
-        pellets: l,
-        spread: c * (1 - (i % 3) * 0.09),
-        reload: u * (1 + (i % 4) * 0.045),
-        price: e === 1 && i === 0 ? 0 : 75 + i * 40 + (e === 3 ? 35 : 0),
-        tint: Yf[(i + e * 2) % Yf.length],
-        variant: i,
-      };
-    }),
-  ),
+  zi = [
+    ...GUNS.map(([name, category, id, damage, interval, capacity, range, pellets, spread, reload, sound, reloadSound], i) => ({
+      id,
+      name,
+      category,
+      damage,
+      interval,
+      capacity,
+      range,
+      pellets,
+      spread,
+      reload,
+      price: name === "AK47" ? 0 : 150 + i * 25,
+      tint: Yf[i % Yf.length],
+      variant: i % 10,
+      sound: "shot-" + sound,
+      reloadSound: "reload-" + reloadSound,
+    })),
+    ...MELEE.map((name, i) => ({
+      id: `4-${i}`,
+      name,
+      category: "Melee",
+      damage: 52 + (i % 4) * 4,
+      interval: 0.53 * (1 + (i % 4) * 0.07 - (i % 2) * 0.12),
+      capacity: 0,
+      range: 2.85 * (1 + (i % 3) * 0.08),
+      pellets: 1,
+      spread: 0,
+      reload: 0,
+      price: 75 + i * 40,
+      tint: Yf[(i + 8) % Yf.length],
+      variant: i,
+    })),
+  ],
+  BOT_NAMES = ["AYUSH", "RUDRA", "ANSH", "ARJUN", "KABIR", "VIHAAN", "AARAV", "ISHAAN", "DHRUV", "KARAN", "ROHAN", "YASH", "ADITYA", "VEER", "DEV", "RAGHAV", "KUNAL", "NIKHIL", "SAHIL", "TANISH"],
+  pick = (n) => Math.floor(Math.random() * n),
+  shuffled = (a) => {
+    const b = a.slice();
+    for (let i = b.length - 1; i > 0; i--) {
+      const j = pick(i + 1);
+      [b[i], b[j]] = [b[j], b[i]];
+    }
+    return b;
+  },
   gs = zi.find((n) => n.price === 0),
   Va = (n) => zi.find((e) => e.id === n) ?? gs,
   Ub = [160, 115, 85, 60, 40, 25],
@@ -370,7 +390,7 @@ function Fb(n, e) {
   return n.owned.includes(e.id) || e.price > n.coins ? n : { ...n, coins: n.coins - e.price, owned: [...n.owned, e.id] };
 }
 const Hb = 300,
-  ci = ["YOU", "VEX", "NOVA", "GHOST", "ECHO", "BOLT"],
+  ci = ["YOU", "AYUSH", "RUDRA", "ANSH", "ARJUN", "KABIR"],
   eu = ["#56f3dc", "#ff8464", "#b9a4ff", "#fcd472", "#77baff", "#fd9eca"],
   Wr = 1.05,
   BOT_RELOAD = 1.7,
@@ -460,6 +480,16 @@ class id {
       Mi(-r, -1, -r, r, 0, r),
     ]),
       this.actors.forEach((s) => this.spawn(s, !0)));
+    // Each match the rivals get new names, looks and guns.
+    const names = shuffled(BOT_NAMES),
+      ops = shuffled(vs.map((s, a) => a)),
+      guns = zi.filter((s) => s.capacity);
+    this.actors.forEach((s) => {
+      s.id &&
+        ((ci[s.id] = names[s.id]),
+        (s.look = { operator: ops[s.id], suit: pick(xr.length), trim: pick(Ss.length), gear: pick(tu.length), fabric: pick(FABRIC_NAMES.length) }),
+        (s.weapon = guns[pick(guns.length)]));
+    });
   }
   accessible(e, t, i = 0, r = 0.42) {
     return (
@@ -1073,10 +1103,14 @@ function Wb(n) {
         H.add(te));
     }
   }
-  const f = eu.slice(1).map(($, H) => {
-      const Q = up(Vb(H + 1), zi[10 + H]);
-      return (Q.root.scale.setScalar(FIGHTER_SCALE), t.add(Q.root), Q);
-    }),
+  const f = [],
+    mkBots = ($) => {
+      (f.forEach((Q) => (t.remove(Q.root), fr(Q.root))), (f.length = 0));
+      $.actors.slice(1).forEach((H) => {
+        const Q = up(H.look ?? Vb(H.id), H.weapon ?? gs);
+        (Q.root.scale.setScalar(FIGHTER_SCALE), t.add(Q.root), f.push(Q));
+      });
+    },
     m = new tn();
   i.add(m);
   const R = new tn();
@@ -1126,7 +1160,7 @@ function Wb(n) {
         const ye = I ? Math.min(0.06, (Q - I) * 0.001) : 0;
         I = Q;
         const Ie = ae === $ && X !== $.elapsed;
-        (ae !== $ && (O.forEach((ee) => ee.remove()), O.clear()), (ae = $), (X = $.elapsed));
+        (ae !== $ && (mkBots($), O.forEach((ee) => ee.remove()), O.clear()), (ae = $), (X = $.elapsed));
         const _e = $.player;
         if (H) {
           const ee = ce.motion ? Math.sin(Q * 18e-5) * 1.7 : 0;
@@ -1619,10 +1653,49 @@ function Zb() {
     t,
     i = 0,
     r = 0,
-    s = !1;
+    s = !1,
+    loading = !1;
+  const bufs = {},
+    voices = [];
+  // Recorded shots and reloads; returns false until the recording has loaded.
+  function sample(k, gain, rate = 1) {
+    const b = bufs[k];
+    if (!n || !e || !b) return !1;
+    const src = n.createBufferSource(),
+      g = n.createGain();
+    ((src.buffer = b), (src.playbackRate.value = rate), (g.gain.value = gain), src.connect(g).connect(e), src.start());
+    src.onended = () => {
+      const i = voices.indexOf(src);
+      i >= 0 && voices.splice(i, 1);
+    };
+    if ((voices.push(src), voices.length > 14))
+      try {
+        voices.shift().stop();
+      } catch {}
+    return !0;
+  }
   function a() {
     try {
-      if ((n ?? (n = new AudioContext()), e || ((e = n.createGain()), (e.gain.value = s ? 0 : 0.5), e.connect(n.destination)), !t)) {
+      if (!n) {
+        n = new AudioContext();
+        const ctx = n;
+        loading ||
+          ((loading = !0),
+          Object.entries(SOUND_URLS).forEach(([k, url]) =>
+            fetch(url)
+              .then((b) => b.arrayBuffer())
+              .then((b) => ctx.decodeAudioData(b))
+              .then((b) => (bufs[k] = b))
+              .catch(() => {}),
+          ));
+      }
+      if (!e) {
+        e = n.createGain();
+        e.gain.value = s ? 0 : 0.5;
+        const lim = n.createDynamicsCompressor();
+        ((lim.threshold.value = -8), (lim.ratio.value = 12), (lim.attack.value = 0.002), (lim.release.value = 0.12), e.connect(lim).connect(n.destination));
+      }
+      if (!t) {
         t = n.createBuffer(1, n.sampleRate * 1.2, n.sampleRate);
         const c = t.getChannelData(0);
         for (let u = 0; u < c.length; u++) c[u] = Math.random() * 2 - 1;
@@ -1666,6 +1739,7 @@ function Zb() {
       ((s = c), n && e && e.gain.setTargetAtTime(c ? 0 : 0.5, n.currentTime, 0.025));
     },
     fire(c, u = 1) {
+      if (c.sound && sample(c.sound, 1.5 * u, 0.97 + Math.random() * 0.06)) return;
       const h = {
           SMG: [0.105, 2900, 0.36, 155],
           AR: [0.17, 2350, 0.48, 96],
@@ -1682,7 +1756,8 @@ function Zb() {
     hit() {
       (o(690, 510, 0.09, 0.21, "triangle"), o(1060, 800, 0.07, 0.1, "sine", 0.03));
     },
-    reload() {
+    reload(c) {
+      if (c && c.reloadSound && sample(c.reloadSound, 1.1)) return;
       (l(0.08, 4600, 0.2), o(470, 210, 0.065, 0.12, "triangle"));
     },
     step(c, u = 1) {
@@ -2185,7 +2260,7 @@ export default function VoltArena() {
             (r.current.dy = 0),
             it.shotCount !== Rs && H.fire(it.weapon),
             it.damageEvents.length && ((ve = it.damageEvents.at(-1)) == null ? void 0 : ve.id) !== Nr && H.hit(),
-            it.reload > 0 && !xo && H.reload(),
+            it.reload > 0 && !xo && H.reload(it.weapon),
             it.elapsed < Me && ((Me = 0), St.clear()),
             it.slide > 0 && !Cs && H.slide(),
             it.player.hp && it.player.pace > 1.5 && it.slide <= 0 && it.player.pos.y < 0.04)
@@ -2198,7 +2273,7 @@ export default function VoltArena() {
             const Kn = ht.pos.distanceTo(it.player.pos),
               Bn = Math.max(0, 1 - Kn / 43) * 0.34;
             Bn &&
-              (ht.recoil > Ir[ht.id].shot && H.fire(zi[9 + ht.id], Bn),
+              (ht.recoil > Ir[ht.id].shot && H.fire(ht.weapon ?? gs, Bn),
               ht.sliding > Ir[ht.id].slide && H.slide(Bn),
               ht.sliding <= 0 &&
                 ht.pace > 2 &&

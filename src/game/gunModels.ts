@@ -19,6 +19,8 @@ import g1_6 from "@/assets/guns/gun-1-6.glb.asset.json";
 import g1_7 from "@/assets/guns/gun-1-7.glb.asset.json";
 import g1_8 from "@/assets/guns/gun-1-8.glb.asset.json";
 import g1_9 from "@/assets/guns/gun-1-9.glb.asset.json";
+import g1_10 from "@/assets/guns/gun-1-10.glb.asset.json";
+import g2_10 from "@/assets/guns/gun-2-10.glb.asset.json";
 import g2_0 from "@/assets/guns/gun-2-0.glb.asset.json";
 import g2_1 from "@/assets/guns/gun-2-1.glb.asset.json";
 import g2_2 from "@/assets/guns/gun-2-2.glb.asset.json";
@@ -71,6 +73,8 @@ export const GUN_MODELS: Record<string, { url: string; bore: number }> = {
   "1-7": { url: g1_7.url, bore: 0.1635 },
   "1-8": { url: g1_8.url, bore: 0.164 },
   "1-9": { url: g1_9.url, bore: 0.1991 },
+  "1-10": { url: g1_10.url, bore: 0.1635 },
+  "2-10": { url: g2_10.url, bore: 0.1221 },
   "2-0": { url: g2_0.url, bore: 0.1485 },
   "2-1": { url: g2_1.url, bore: 0.1518 },
   "2-2": { url: g2_2.url, bore: 0.1485 },
