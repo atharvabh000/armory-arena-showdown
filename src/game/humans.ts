@@ -95,7 +95,11 @@ const FABRICS: readonly (readonly string[] | null)[] = [
 const TIGER = 5;
 
 /** Bots and fighters are drawn this much larger than life. */
-export const FIGHTER_SCALE = 1.12;
+export const FIGHTER_SCALE = 1.22;
+/** Fighters are drawn a little heavier than the source models: wider and deeper, same height. */
+const BUILD = { x: 1.17, z: 1.22 };
+/** First-person body: how far the camera sits behind and above the eyes of the model. */
+const FP = { eye: 0.9, back: -0.14 };
 
 // Feel constants for the bone poses.
 const KNEE_BASE = 0.1;
@@ -114,6 +118,8 @@ export interface HumanRig {
   held: Object3D | null;
   /** `air` and `reload` run from 0 to 1. */
   sync?: (sliding: boolean, air: number, reload: number) => void;
+  /** First-person body only: put the hands on these world-space points. */
+  hands?: (right: Vector3, left: Vector3) => void;
 }
 export interface HumanLook {
   model: number;
@@ -124,6 +130,8 @@ export interface HumanLook {
   /** Index into FABRIC_NAMES. */
   fabric: number;
   hold: Hold;
+  /** The player's own body, seen from its eyes: no head, arms follow the gun every frame. */
+  fp?: boolean;
 }
 
 interface Source {
@@ -345,8 +353,9 @@ export function attachHuman(rig: HumanRig, look: HumanLook) {
       const k = entry.height / src.height;
       const wrap = new Group();
       wrap.rotation.y = Math.PI; // models face +Z, the game faces -Z
-      wrap.scale.setScalar(k);
+      wrap.scale.set(k * BUILD.x, k, k * BUILD.z);
       wrap.position.y = -src.minY * k;
+      if (look.fp) wrap.position.set(0, -src.minY * k - entry.height * FP.eye, FP.back);
       wrap.add(body);
 
       const hide = GEAR[look.gear - 1]?.hide ?? "none";
@@ -389,11 +398,43 @@ export function attachHuman(rig: HumanRig, look: HumanLook) {
       });
       const sides = [side("l"), side("r")] as const; // left is -X after the turn, like legs[0]
       const head = bone("head");
+      if (head && look.fp) {
+        head.scale.setScalar(0.001);
+        bone("neck_01")?.scale.setScalar(0.001);
+      } else if (head) {
+        // Keep the face its natural width on the heavier body.
+        const q = head.getWorldQuaternion(new Quaternion());
+        const axis = (x: number, y: number, z: number) => {
+          const d = new Vector3(x, y, z).applyQuaternion(q);
+          return 1 / Math.hypot(d.x * BUILD.x, d.y, d.z * BUILD.z);
+        };
+        head.scale.set(axis(1, 0, 0) * BUILD.x * 0.94, axis(0, 1, 0), axis(0, 0, 1) * BUILD.z * 0.9);
+      }
+      if (look.fp) {
+        const arms = sides.map((b) =>
+          b.upper && b.lower && b.hand
+            ? { upper: b.upper, lower: b.lower, hand: b.hand, rest: [b.upper.quaternion.clone(), b.lower.quaternion.clone()] as const }
+            : null,
+        );
+        const hints = [new Vector3(-0.7, -1, 0.2), new Vector3(0.8, -1, 0.3)];
+        const rq = new Quaternion();
+        const hint = new Vector3();
+        rig.hands = (right, left) => {
+          rig.root.getWorldQuaternion(rq);
+          arms.forEach((a, i) => {
+            if (!a) return;
+            a.upper.quaternion.copy(a.rest[0]);
+            a.lower.quaternion.copy(a.rest[1]);
+            a.upper.updateWorldMatrix(true, true);
+            reach(a.upper, a.lower, a.hand, i === 1 ? right : left, hint.copy(hints[i] ?? hints[0]!).applyQuaternion(rq));
+          });
+        };
+      }
 
       // The support arm has two poses: on the foregrip, and down at the magazine while reloading.
       let support: { upper: Object3D; lower: Object3D; hold: [Quaternion, Quaternion]; mag: [Quaternion, Quaternion] } | undefined;
       sides.forEach((b, i) => {
-        if (!b.upper || !b.lower || !b.hand) return;
+        if (look.fp || !b.upper || !b.lower || !b.hand) return;
         const sign = i === 0 ? -1 : 1;
         const s = b.upper.getWorldPosition(new Vector3());
         const gunY = s.y - 0.08;

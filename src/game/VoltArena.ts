@@ -959,7 +959,7 @@ function rd(n, e) {
     s
   );
 }
-function up(n, e) {
+function up(n, e, fp) {
   const { operator: t, suit: i, trim: r, gear: s, fabric: fb } = n,
     a = new tn(),
     o = new tn();
@@ -976,6 +976,7 @@ function up(n, e) {
     gear: s,
     fabric: fb ?? 0,
     hold: e ? (e.category === "Melee" ? "melee" : "gun") : "none",
+    fp: !!fp,
   });
   return rig;
 }
@@ -1136,7 +1137,21 @@ function Wb(n) {
     G = 0,
     ae,
     X = -1,
-    runK = 0;
+    runK = 0,
+    fpRig,
+    fpKey;
+  const hr = new B(),
+    hl = new B(),
+    ht2 = new B(),
+    ease = (a) => a * a * (3 - 2 * a),
+    seg = (p, a, b) => ease(Math.max(0, Math.min(1, (p - a) / (b - a)))),
+    // Hand targets in the gun's own space: grip, fore-end, magazine well, spare magazine at the belt, bolt.
+    GRIP = [0.012, -0.085, 0.04],
+    FORE = [-0.012, -0.045, -0.27],
+    MAG = [0, -0.2, -0.1],
+    BELT = [-0.2, -0.52, 0.2],
+    BOLT = [0.06, 0.03, 0.03],
+    PORT = [0, -0.07, -0.06];
   const Y = new B(),
     he = () => {
       !n.clientWidth ||
@@ -1199,6 +1214,38 @@ function Wb(n) {
           (m.position.x += ce.motion ? Math.sin(k * 0.5) * Math.min(0.019, _e.pace * 0.0015) : 0),
           m.rotation.copy(R.rotation),
           i.updateMatrixWorld(!0),
+          (() => {
+            const key = JSON.stringify(xe ?? 0);
+            (fpKey !== key && (fpRig && (i.remove(fpRig.root), fr(fpRig.root)), (fpKey = key), (fpRig = up(xe ?? Vb(0), null, !0)), i.add(fpRig.root)),
+              (fpRig.root.visible = R.visible));
+            if (!R.visible || !fpRig.hands) return;
+            const p = $.reload > 0 ? 1 - $.reload / $.weapon.reload : 0,
+              kind = $.weapon.reloadSound,
+              mix = (a, b, k) => ht2.set(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k);
+            if (Le) (hr.set(0.02, -0.2, 0.13), hl.set(-0.42, -0.6, 0.35));
+            else {
+              let rk = 0;
+              if (!p) hl.fromArray(FORE);
+              else if (kind === "reload-shells" || kind === "reload-lever") {
+                // Shells go in one at a time from the belt.
+                const n = kind === "reload-lever" ? 2 : 3,
+                  c = Math.min(n - 0.001, (p / 0.78) * n),
+                  f = c - Math.floor(c);
+                (p < 0.78 ? hl.copy(mix(BELT, PORT, f < 0.5 ? seg(f, 0, 0.5) : 1 - seg(f, 0.6, 1))) : hl.copy(mix(PORT, FORE, seg(p, 0.78, 0.9))),
+                  (rk = kind === "reload-lever" ? seg(p, 0.8, 0.9) - seg(p, 0.9, 1) : 0));
+              } else {
+                // Old magazine out and down to the belt, new one up and in, then back to the fore-end.
+                const a = kind === "reload-bolt" ? 0.2 : 0.04,
+                  b = kind === "reload-bolt" ? 0.74 : 0.86,
+                  q = (p - a) / (b - a);
+                (q <= 0 ? hl.fromArray(FORE) : q < 0.16 ? hl.copy(mix(FORE, MAG, seg(q, 0, 0.16))) : q < 0.42 ? hl.copy(mix(MAG, BELT, seg(q, 0.18, 0.42))) : q < 0.56 ? hl.fromArray(BELT) : q < 0.8 ? hl.copy(mix(BELT, MAG, seg(q, 0.56, 0.8))) : hl.copy(mix(MAG, FORE, seg(q, 0.84, 1))),
+                  (rk = kind === "reload-bolt" ? seg(p, 0, 0.1) - seg(p, 0.14, 0.22) + seg(p, 0.76, 0.86) - seg(p, 0.9, 1) : 0));
+              }
+              hr.copy(mix(GRIP, BOLT, rk));
+              rk && (hr.z += 0.07 * Math.sin(p * Math.PI * 8) * rk);
+            }
+            (R.localToWorld(hr), R.localToWorld(hl), fpRig.hands(hr, hl));
+          })(),
           Y.set(0, 0.023, -0.69),
           R.localToWorld(Y),
           f.forEach(({ root: ee, torso: V, legs: ie, arms: te, held: De }, be) => {
